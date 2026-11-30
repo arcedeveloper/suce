@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>La Taba — SUCE</title>
+<link rel="stylesheet" href="../css/styles.css">
+<link rel="stylesheet" href="../css/juegos.css">
+<link rel="stylesheet" href="../css/paraguay.css">
+</head>
+<body>
+  <div class="contenedor">
+    <div class="juego-wrap">
+      <a href="../index.html" class="volver">← Volver al lobby</a>
+      <div class="juego-top">
+        <div class="marca">🦴 La Taba</div>
+        <div class="derecha"><div class="saldo-pill"><span aria-hidden="true">🪙</span><span id="saldo">···</span></div></div>
+      </div>
+
+      <section class="mesa">
+        <p class="mesa-titulo">Elegí cómo va a caer el hueso</p>
+        <div class="taba-escena"><div class="taba" id="taba">
+          <div class="cara suerte"><b>☘️</b><small>SUERTE</small></div>
+          <div class="cara reves"><b>◉</b><small>REVÉS</small></div>
+        </div></div>
+        <div class="taba-canto" id="canto">¡De canto! 🤯</div>
+        <div class="resultado" id="resultado"></div>
+      </section>
+
+      <div class="opciones" id="opciones">
+        <button type="button" class="opcion" data-v="suerte">Suerte<span class="sub-op">paga ×1,94</span></button>
+        <button type="button" class="opcion" data-v="reves">Revés<span class="sub-op">paga ×1,94</span></button>
+        <button type="button" class="opcion" data-v="canto">De canto<span class="sub-op">paga ×47</span></button>
+      </div>
+
+      <div id="rack"></div>
+      <button class="btn-jugar" id="btn-jugar">Tirar la taba</button>
+      <div id="mensaje" role="status" style="position:absolute;left:-9999px"></div>
+
+      <details class="reglas">
+        <summary>Cómo se juega y se paga</summary>
+        <p style="color:var(--text-dim);font-size:.86rem;margin:6px 0 8px">La taba es el hueso del tobillo de la vaca. Cae de un lado ("suerte"), del otro ("revés") o, muy de vez en cuando, parada de canto.</p>
+        <table class="tabla-premios"><tr><td>Acertás suerte o revés (49 % cada uno)</td><td>×1,94</td></tr><tr><td>Acertás de canto (2 %)</td><td>×47</td></tr></table>
+      </details>
+    </div>
+  </div>
+
+  <script src="../js/api.js"></script>
+  <script src="../js/juegos.js"></script>
+  <script>
+    Auth.requiereSesion("jugador");
+    let tiros = 0;
+    const taba = document.getElementById("taba"), canto = document.getElementById("canto");
+    const op = crearOpciones(document.getElementById("opciones"));
+    Mesa.iniciar({ juego: "taba", inicial: 1000 });
+    document.getElementById("btn-jugar").onclick = (e) => {
+      if (!op.valor) { Mesa.ctrl.aviso("Elegí suerte, revés o de canto"); return; }
+      Mesa.ronda(e.currentTarget, async (apuesta) => {
+        op.bloquear(true); canto.classList.remove("on");
+        try {
+          const data = await llamarRPC("jugar_taba", { p_apuesta: apuesta, p_eleccion: op.valor });
+          tiros++;
+          const cae = data.resultado.cae;
+          const grados = tiros * 1440 + (cae === "reves" ? 180 : cae === "canto" ? 90 : 0);
+          taba.style.transition = Efectos.reducido ? "none" : "";
+          taba.style.transform = `rotateX(${grados}deg)`;
+          const cortar = Sonido.giro(1900, 14);
+          await Efectos.esperar(Efectos.reducido ? 0 : 1900); cortar(); Sonido.tocar("moneda");
+          if (cae === "canto") canto.classList.add("on");
+          const nombre = { suerte: "suerte", reves: "revés", canto: "de canto" }[cae];
+          Mesa.resultado({ apuesta, ganancia: data.ganancia, detalle: `Cayó ${nombre}` });
+          Mesa.setSaldo(data.saldo_nuevo);
+        } finally { op.bloquear(false); }
+      });
+    };
+  </script>
+</body>
+</html>

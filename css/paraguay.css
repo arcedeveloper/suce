@@ -1,0 +1,51 @@
+/* Juegos paraguayos: detalles de diseño compartidos (tereré, ñandutí) */
+.py-franja { display:flex; align-items:center; justify-content:center; gap:8px; margin:0 auto 12px; padding:7px 14px; width:max-content; max-width:100%;
+  border-radius:999px; font-size:.8rem; font-weight:700; color:#fde68a; background:rgba(245,158,11,.12); border:1px solid rgba(245,158,11,.35); }
+.py-franja.sanjuan { color:#fdba74; background:rgba(249,115,22,.14); border-color:rgba(249,115,22,.45); }
+.py-franja.navidad { color:#bbf7d0; background:rgba(220,38,38,.14); border-color:rgba(74,222,128,.4); }
+.py-franja.chipa { color:#fde68a; background:rgba(217,119,6,.16); border-color:rgba(251,191,36,.45); }
+.py-nota { text-align:center; color:var(--text-dim); font-size:.8rem; margin:8px 0 0; }
+
+/* La Taba */
+.taba-escena { perspective: 700px; display:flex; justify-content:center; padding:14px 0 6px; }
+.taba { width:96px; height:140px; position:relative; transform-style:preserve-3d; transition:transform 1.9s cubic-bezier(.2,.7,.2,1); }
+.taba .cara { position:absolute; inset:0; backface-visibility:hidden; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px;
+  border-radius:46% 46% 42% 42% / 30% 30% 34% 34%; border:2px solid rgba(255,255,255,.25); box-shadow:inset 0 -10px 18px rgba(0,0,0,.28), 0 10px 24px rgba(0,0,0,.4); }
+.taba .cara b { font-size:2rem; line-height:1; } .taba .cara small { font-weight:800; letter-spacing:1px; font-size:.7rem; }
+.taba .suerte { background:linear-gradient(160deg,#fef3c7,#d6b98a); color:#14532d; }
+.taba .reves { background:linear-gradient(160deg,#e7d3b0,#a98456); color:#7f1d1d; transform:rotateX(180deg); }
+.taba-canto { text-align:center; font-weight:800; color:#fde68a; min-height:1.4em; opacity:0; transition:opacity .4s; }
+.taba-canto.on { opacity:1; }
+
+/* Ñande Raspá */
+.nr-ticket { max-width:380px; margin:0 auto; padding:14px; border-radius:18px; border:1px solid rgba(255,255,255,.18);
+  background:linear-gradient(160deg,#14532d,#0b3b2a); box-shadow:0 18px 40px rgba(0,0,0,.4); }
+.nr-ticket.sanjuan { background:linear-gradient(160deg,#9a3412,#431407); }
+.nr-ticket.chipa { background:linear-gradient(160deg,#92400e,#451a03); }
+.nr-ticket.navidad { background:linear-gradient(160deg,#991b1b,#14532d); }
+.nr-ticket h4 { margin:0 0 10px; text-align:center; font-family:'Playfair Display',serif; font-weight:800; color:#fef3c7; letter-spacing:.5px; }
+.nr-ticket .rasca-celda { background:#fffbeb; }
+.nr-ticket .rasca-pista { color:rgba(255,255,255,.75); }
+
+/* Tómbola de los sueños */
+.tb-grid { display:grid; gap:14px; }
+.tb-buscar { width:100%; box-sizing:border-box; }
+.tb-lista { display:grid; grid-template-columns:repeat(auto-fill,minmax(130px,1fr)); gap:8px; max-height:210px; overflow:auto; margin-top:8px; padding-right:2px; }
+.tb-lista button { width:auto; text-align:left; padding:9px 11px; border-radius:10px; font-size:.84rem; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.1); color:var(--text); }
+.tb-lista button b { float:right; color:#fde68a; }
+.tb-lista button.sel { border-color:var(--neon-suave); background:rgba(45,212,191,.16); }
+.tb-elegido { text-align:center; margin:12px 0 4px; min-height:3.2em; }
+.tb-elegido .nro { display:inline-flex; align-items:center; justify-content:center; width:74px; height:74px; border-radius:50%; font-size:2rem; font-weight:900;
+  color:#78350f; background:radial-gradient(circle at 35% 30%,#fef08a,#f59e0b); box-shadow:0 8px 22px rgba(245,158,11,.4); }
+.tb-elegido .frase { display:block; margin-top:8px; color:var(--text-dim); font-size:.88rem; }
+.tb-libre { display:flex; align-items:center; gap:8px; justify-content:center; margin-top:8px; font-size:.84rem; color:var(--text-dim); }
+.tb-libre input { width:84px; text-align:center; }
+.tb-reloj { text-align:center; margin:2px 0 10px; } .tb-reloj b { font-size:1.6rem; color:#fde68a; font-variant-numeric:tabular-nums; }
+.tb-ultimos { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:6px; }
+.tb-ultimos span { min-width:38px; padding:6px 8px; text-align:center; border-radius:999px; background:rgba(255,255,255,.07); font-weight:800; font-size:.86rem; }
+.tb-fila { display:flex; justify-content:space-between; gap:10px; padding:8px 0; border-top:1px solid rgba(255,255,255,.07); font-size:.88rem; }
+.tb-fila .gana { color:#86efac; font-weight:800; } .tb-fila .pierde { color:var(--text-dim); }
+.tb-aviso { background:rgba(245,158,11,.12); border:1px solid rgba(245,158,11,.4); color:#fde68a; padding:10px 12px; border-radius:12px; font-size:.88rem; text-align:center; margin-bottom:12px; }
+@media (prefers-reduced-motion: reduce) { .taba { transition:none; } }
+
+.mesa.py-compacta { min-height: 0; padding-bottom: 18px; }

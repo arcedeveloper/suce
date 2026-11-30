@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tómbola de los sueños — SUCE</title>
+<link rel="stylesheet" href="../css/styles.css">
+<link rel="stylesheet" href="../css/juegos.css">
+<link rel="stylesheet" href="../css/paraguay.css">
+</head>
+<body>
+  <div class="contenedor">
+    <div class="juego-wrap">
+      <a href="../index.html" class="volver">← Volver al lobby</a>
+      <div class="juego-top">
+        <div class="marca">🌙 Tómbola de los sueños</div>
+        <div class="derecha"><div class="saldo-pill"><span aria-hidden="true">🪙</span><span id="saldo">···</span></div></div>
+      </div>
+
+      <div class="tb-aviso" id="aviso" hidden></div>
+      <section class="mesa py-compacta">
+        <p class="mesa-titulo">¿Qué soñaste? Elegí tu sueño y te damos el número</p>
+        <div class="tb-reloj">Próximo sorteo en <b id="reloj">--:--:--</b><div class="sub" style="font-size:.78rem">Todos los días a las 21:00 (hora de Paraguay)</div></div>
+        <div class="tb-ultimos" id="ultimos"></div>
+
+        <div style="margin-top:16px">
+          <input class="tb-buscar" id="buscar" type="search" placeholder="Buscá tu sueño: perro, agua…" autocomplete="off">
+          <div class="tb-lista" id="lista"></div>
+          <p class="py-nota" style="margin:4px 0 0">Deslizá la lista para ver todos los sueños</p>
+          <div class="tb-libre">o elegí un número a mano (0 a 99): <input id="libre" type="text" inputmode="numeric" maxlength="2" autocomplete="off" placeholder="00"></div>
+        </div>
+        <div class="tb-elegido" id="elegido"><span class="sub">Todavía no elegiste nada</span></div>
+      </section>
+
+      <div id="rack"></div>
+      <button class="btn-jugar" id="btn-jugar">Comprar boleto</button>
+      <div id="mensaje" role="status" style="position:absolute;left:-9999px"></div>
+      <p class="py-nota" id="aviso-limite">Podés tener hasta 10 boletos por sorteo. Si sale tu número, cobrás ×92.</p>
+
+      <section class="mesa py-compacta" style="margin-top:18px">
+        <p class="mesa-titulo" style="margin-bottom:6px">Mis boletos para el próximo sorteo</p>
+        <div id="pendientes"><span class="sub">Todavía no tenés boletos.</span></div>
+      </section>
+      <section class="mesa py-compacta" style="margin-top:14px">
+        <p class="mesa-titulo" style="margin-bottom:6px">Mis últimos resultados</p>
+        <div id="resultados"><span class="sub">Cuando se sortee tu primer boleto vas a verlo acá.</span></div>
+      </section>
+
+      <details class="reglas">
+        <summary>Cómo funciona</summary>
+        <p style="color:var(--text-dim);font-size:.86rem;margin:6px 0 10px">Cada sueño tiene su número, de la cábala de toda la vida. Comprás un boleto con el número que quieras y esperás al sorteo de las 21:00: se saca un número del 00 al 99. Si coincide con el tuyo, cobrás 92 veces lo que pusiste. Los boletos que compres después de las 21:00 van al sorteo del día siguiente.</p>
+      </details>
+    </div>
+  </div>
+
+  <script src="../js/api.js"></script>
+  <script src="../js/juegos.js"></script>
+  <script src="../js/cabala.js"></script>
+  <script>
+    Auth.requiereSesion("jugador");
+    const $e = (id) => document.getElementById(id);
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const dos = (n) => String(n).padStart(2, "0");
+    const sinTilde = (s) => String(s).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+    const guardar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+    const leer = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v === null ? d : v; } catch (e) { return d; } };
+    let elegido = null, sueno = null, finSorteo = 0, estado = null;
+
+    function pintarLista() {
+      const q = sinTilde($e("buscar").value.trim());
+      const items = CABALA.map((c, n) => ({ n, nombre: c[0] })).filter((x) => !q || sinTilde(x.nombre).includes(q) || dos(x.n) === q);
+      $e("lista").innerHTML = items.length
+        ? items.map((x) => `<button type="button" data-n="${x.n}" class="${x.n === elegido ? "sel" : ""}">${esc(x.nombre)} <b>${dos(x.n)}</b></button>`).join("")
+        : '<span class="sub">No encontramos ese sueño. Probá con otra palabra o poné el número a mano.</span>';
+    }
+    function elegir(n, porSueno) {
+      elegido = n; sueno = porSueno ? cabalaNombre(n) : null;
+      $e("elegido").innerHTML = `<span class="nro">${dos(n)}</span><span class="frase">${porSueno ? "Soñaste con <b>" + esc(cabalaNombre(n)) + "</b> · " : ""}${esc(cabalaFrase(n))}</span>`;
+      pintarLista();
+    }
+    $e("buscar").addEventListener("input", pintarLista);
+    $e("lista").addEventListener("click", (ev) => { const b = ev.target.closest("button[data-n]"); if (b) { $e("libre").value = ""; elegir(Number(b.dataset.n), true); } });
+    $e("libre").addEventListener("input", (ev) => {
+      ev.target.value = ev.target.value.replace(/\D/g, "").slice(0, 2);
+      if (ev.target.value !== "") elegir(Number(ev.target.value), false);
+    });
+
+    function pintarEstado(d) {
+      estado = d; finSorteo = Date.now() + Number(d.segundos) * 1000;
+      $e("ultimos").innerHTML = (d.ultimos_sorteos || []).map((s) => `<span title="${new Date(s.sorteo_en).toLocaleDateString("es-PY")}">${dos(s.numero)}</span>`).join("");
+      $e("pendientes").innerHTML = d.pendientes.length
+        ? d.pendientes.map((b) => `<div class="tb-fila"><span><b>${dos(b.numero)}</b> ${b.sueno ? "· " + esc(b.sueno) : ""}</span><span>🪙 ${fmtFichas(b.apuesta)}</span></div>`).join("")
+        : '<span class="sub">Todavía no tenés boletos.</span>';
+      $e("resultados").innerHTML = d.resultados.length
+        ? d.resultados.map((r) => `<div class="tb-fila"><span>Jugaste el <b>${dos(r.numero)}</b>${r.sueno ? " (" + esc(r.sueno) + ")" : ""} · salió el <b>${r.salio === null ? "?" : dos(r.salio)}</b></span>
+            <span class="${r.premio > 0 ? "gana" : "pierde"}">${r.premio > 0 ? "+🪙 " + fmtFichas(r.premio - r.apuesta) : "−🪙 " + fmtFichas(r.apuesta)}</span></div>`).join("")
+        : '<span class="sub">Cuando se sortee tu primer boleto vas a verlo acá.</span>';
+      Mesa.saldoExterno(d.saldo); Mesa.pintarSaldo(d.saldo, false);
+      // Aviso de resultados nuevos desde la última visita
+      const visto = leer("suce_tombola_visto", 0), nuevos = d.resultados.filter((r) => r.id > visto);
+      if (nuevos.length) {
+        const gano = nuevos.reduce((s, r) => s + (r.premio > 0 ? r.premio - r.apuesta : 0), 0), perdio = nuevos.filter((r) => !(r.premio > 0)).reduce((s, r) => s + r.apuesta, 0);
+        const av = $e("aviso"); av.hidden = false;
+        av.textContent = gano > 0 ? `🎉 ¡Salió tu número! Ganaste 🪙 ${fmtFichas(gano)} en el último sorteo.` : `Se sorteó tu boleto: salió ${nuevos.map((r) => dos(r.salio)).join(", ")}. Esta vez no hubo suerte.`;
+        guardar("suce_tombola_visto", Math.max(...d.resultados.map((r) => r.id)));
+        if (gano > 0) Sonido.tocar("bigwin");
+      }
+    }
+    async function recargar() { try { pintarEstado(await llamarRPC("tombola_estado")); } catch (e) {} }
+    function reloj() {
+      const s = Math.max(0, Math.floor((finSorteo - Date.now()) / 1000));
+      $e("reloj").textContent = `${dos(Math.floor(s / 3600))}:${dos(Math.floor(s / 60) % 60)}:${dos(s % 60)}`;
+      if (finSorteo && s === 0) { finSorteo = 0; setTimeout(recargar, 2500); }
+    }
+    setInterval(reloj, 500); setInterval(recargar, 60000);
+
+    pintarLista(); recargar();
+    Mesa.iniciar({ juego: "tombola", inicial: 1000 });
+    $e("btn-jugar").onclick = (e) => {
+      if (elegido === null) { Mesa.ctrl.aviso("Elegí tu sueño o un número"); return; }
+      Mesa.ronda(e.currentTarget, async (apuesta) => {
+        const d = await llamarRPC("tombola_comprar", { p_numero: elegido, p_apuesta: apuesta, p_sueno: sueno });
+        Sonido.tocar("ficha"); pintarEstado(d);
+        Mesa.ctrl.aviso(`Boleto comprado: el ${dos(elegido)} para el sorteo de las 21:00. ¡Suerte!`);
+      });
+    };
+  </script>
+</body>
+</html>

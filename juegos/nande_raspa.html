@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ñande Raspá — SUCE</title>
+<link rel="stylesheet" href="../css/styles.css">
+<link rel="stylesheet" href="../css/juegos.css">
+<link rel="stylesheet" href="../css/paraguay.css">
+</head>
+<body>
+  <div class="contenedor">
+    <div class="juego-wrap">
+      <a href="../index.html" class="volver">← Volver al lobby</a>
+      <div class="juego-top">
+        <div class="marca">🎟️ Ñande Raspá</div>
+        <div class="derecha"><div class="saldo-pill"><span aria-hidden="true">🪙</span><span id="saldo">···</span></div></div>
+      </div>
+
+      <div class="py-franja" id="franja" hidden></div>
+      <section class="mesa">
+        <p class="mesa-titulo">Rascá los tres casilleros</p>
+        <div class="nr-ticket" id="ticket"><h4 id="ticket-titulo">ÑANDE RASPÁ</h4>
+          <div class="rasca-area" id="area"><div class="rasca-celda">❔</div><div class="rasca-celda">❔</div><div class="rasca-celda">❔</div></div>
+          <div class="rasca-pista" id="pista">Comprá una raspadita para empezar</div></div>
+        <div class="resultado" id="resultado"></div>
+      </section>
+
+      <div class="rack-acciones" style="margin-bottom:12px"><button type="button" class="acc" id="btn-revelar" disabled>Revelar todo</button></div>
+
+      <div id="rack"></div>
+      <button class="btn-jugar" id="btn-jugar">Comprar y rascar</button>
+      <div id="mensaje" role="status" style="position:absolute;left:-9999px"></div>
+
+      <details class="reglas">
+        <summary>Cómo se paga</summary>
+        <table class="tabla-premios">
+          <tr><td>🕊️ 🕊️ 🕊️ Pájaro campana</td><td>×80</td></tr>
+          <tr><td>🌺 🌺 🌺 Mburucuyá</td><td>×40</td></tr>
+          <tr><td>🕸️ 🕸️ 🕸️ Ñandutí</td><td>×20</td></tr>
+          <tr><td>🧉 🧉 🧉 Tereré</td><td>×10</td></tr>
+          <tr><td>🍞 🍞 🍞 Sopa paraguaya</td><td>×5</td></tr>
+          <tr><td>🥯 🥯 🥯 Chipa</td><td>×3</td></tr>
+          <tr><td>Dos iguales</td><td>Mitad de tu apuesta</td></tr>
+        </table>
+        <p class="py-nota" style="text-align:left;margin:0 0 10px">En San Juan, en la Semana de la Chipa y en Navidad cambia el diseño del boleto. Los premios son los mismos.</p>
+      </details>
+    </div>
+  </div>
+
+  <script src="../js/api.js"></script>
+  <script src="../js/juegos.js"></script>
+  <script>
+    Auth.requiereSesion("jugador");
+    const SIMB = { pajaro_campana: "🕊️", mburucuya: "🌺", nanduti: "🕸️", terere: "🧉", sopa: "🍞", chipa: "🥯" };
+    const EDICIONES = {
+      comun:    { clase: "",         franja: "",                                  titulo: "ÑANDE RASPÁ" },
+      san_juan: { clase: "sanjuan",  franja: "🔥 Edición San Juan",               titulo: "ÑANDE RASPÁ · SAN JUAN" },
+      chipa:    { clase: "chipa",    franja: "🥯 Semana de la Chipa",             titulo: "ÑANDE RASPÁ · DÍA DE LA CHIPA" },
+      navidad:  { clase: "navidad",  franja: "🎄 Navidad con flor de coco 🌴",    titulo: "ÑANDE RASPÁ · NAVIDAD" }
+    };
+    // Misma cuenta que hace el servidor (hora de Paraguay), para mostrar el diseño antes de la primera jugada
+    function edicionHoy() {
+      const hoy = new Date(new Date().toLocaleString("en-US", { timeZone: "America/Asuncion" }));
+      const y = hoy.getFullYear(), a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25),
+        g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7,
+        m = Math.floor((a + 11 * h + 22 * l) / 451), mes = Math.floor((h + l - 7 * m + 114) / 31), dia = ((h + l - 7 * m + 114) % 31) + 1;
+      const pascua = new Date(y, mes - 1, dia), dh = new Date(y, hoy.getMonth(), hoy.getDate());
+      if (dh >= new Date(y, mes - 1, dia - 6) && dh <= pascua) return "chipa";
+      if (hoy.getMonth() === 5) return "san_juan";
+      if (hoy.getMonth() === 11) return "navidad";
+      return "comun";
+    }
+    function pintarEdicion(ed) {
+      const x = EDICIONES[ed] || EDICIONES.comun, fr = document.getElementById("franja");
+      document.getElementById("ticket").className = "nr-ticket " + x.clase;
+      document.getElementById("ticket-titulo").textContent = x.titulo;
+      fr.hidden = !x.franja; fr.textContent = x.franja; fr.className = "py-franja " + x.clase;
+    }
+    pintarEdicion(edicionHoy());
+
+    const area = document.getElementById("area"), pista = document.getElementById("pista"), rev = document.getElementById("btn-revelar");
+    let cv = null;
+    function cubrir() {
+      cv && cv.remove(); cv = document.createElement("canvas");
+      const w = area.clientWidth, h = area.clientHeight, dpr = Math.min(2, devicePixelRatio || 1);
+      cv.width = w * dpr; cv.height = h * dpr; area.appendChild(cv);
+      const g = cv.getContext("2d"); g.scale(dpr, dpr);
+      const gr = g.createLinearGradient(0, 0, w, h); gr.addColorStop(0, "#d6c28a"); gr.addColorStop(.5, "#b89a55"); gr.addColorStop(1, "#d6c28a");
+      g.fillStyle = gr; g.fillRect(0, 0, w, h);
+      g.fillStyle = "rgba(60,40,10,.45)"; g.font = "700 15px Poppins, sans-serif"; g.textAlign = "center"; g.fillText("RASCÁ ACÁ", w / 2, h / 2 + 5);
+      return { g, w, h, dpr };
+    }
+    function habilitarRasca(info, fin) {
+      let usando = false, n = 0;
+      const rascar = (e) => {
+        if (!usando) return; const r = cv.getBoundingClientRect();
+        const x = e.clientX - r.left, y = e.clientY - r.top;
+        info.g.globalCompositeOperation = "destination-out"; info.g.beginPath(); info.g.arc(x, y, 22, 0, 6.283); info.g.fill();
+        if (++n % 8 === 0) { Sonido.tocar("tick"); chequear(); }
+      };
+      function chequear() {
+        const d = info.g.getImageData(0, 0, cv.width, cv.height).data; let vacio = 0, tot = 0;
+        for (let i = 3; i < d.length; i += 160) { tot++; if (d[i] < 30) vacio++; }
+        if (vacio / tot > 0.55) fin();
+      }
+      cv.onpointerdown = (e) => { usando = true; cv.setPointerCapture(e.pointerId); rascar(e); };
+      cv.onpointermove = rascar; cv.onpointerup = () => (usando = false);
+    }
+    Mesa.iniciar({ juego: "nande_raspa", inicial: 1000 });
+    document.getElementById("btn-jugar").onclick = (e) => Mesa.ronda(e.currentTarget, async (apuesta) => {
+      const data = await llamarRPC("jugar_nande_raspa", { p_apuesta: apuesta });
+      pintarEdicion(data.resultado.edicion);
+      [...area.querySelectorAll(".rasca-celda")].forEach((c, i) => (c.textContent = SIMB[data.resultado.simbolos[i]] || "❔"));
+      const info = cubrir(); pista.textContent = "Rascá con el dedo o el mouse";
+      await new Promise((ok) => { rev.disabled = false; habilitarRasca(info, ok); rev.onclick = ok; });
+      rev.disabled = true; cv.style.transition = "opacity .4s"; cv.style.opacity = 0; setTimeout(() => cv && cv.remove(), 450);
+      pista.textContent = "";
+      await Efectos.esperar(450);
+      Mesa.resultado({ apuesta, ganancia: data.ganancia });
+      Mesa.setSaldo(data.saldo_nuevo);
+    });
+  </script>
+</body>
+</html>

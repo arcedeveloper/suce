@@ -128,7 +128,7 @@
             <div class="vs-pvp">VS</div>
             <div class="lado-duelo"><div class="carta-visual" id="carta-rival">?</div><div class="est" id="est-rival"></div></div>
           </div>
-          <div class="pozo-duelo">Cada ronda: 🪙 <b id="duelo-apuesta"></b> · el que gana la ronda cobra 🪙 <b id="duelo-premio"></b></div>
+          <div class="pozo-duelo">Apuesta por ronda: 🪙 <b id="duelo-apuesta"></b> · el que gana la ronda suma 🪙 <b id="duelo-premio"></b></div>
           <div class="mensaje" id="mensaje-resultado"></div>
           <div class="cuenta-duelo" id="cuenta-duelo"></div>
           <button class="btn-tirar" id="btn-tirar" onclick="tirar()">🎲 Tirar</button>
@@ -291,7 +291,7 @@
       mostradaRonda = data.ult ? data.ult.ronda : 0;
       $("nombre-rival").textContent = data.rival_username || "Rival";
       $("duelo-apuesta").textContent = fmtFichas(data.apuesta);
-      $("duelo-premio").textContent = fmtFichas(premioRonda(data.apuesta));
+      $("duelo-premio").textContent = fmtFichas(premioRonda(data.apuesta) - Number(data.apuesta));
       reiniciarCartas(); $("mensaje-resultado").textContent = ""; $("mensaje-resultado").className = "mensaje";
       const b = $("btn-rendirse"); b.style.display = ""; b.disabled = false; b.classList.remove("seguro"); b.textContent = "🏳️ Rendirme";
       $("zona-juego").style.display = ""; $("zona-final").style.display = "none";

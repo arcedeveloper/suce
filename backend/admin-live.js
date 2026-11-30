@@ -71,8 +71,8 @@ function crearAdminLive({ pool, rt }) {
           partidasPend.push({ username: claims.username, juego: fn.split("_")[0], apuesta: Number(resultado.apuesta) || 0,
                               ganancia: Number(resultado.ganancia) || 0, creado_en: new Date().toISOString() });
         }
-      } else if (fn === "pvp_crear_mesa") {
-        if (hayAdmin()) marcarUsuario(claims.sub);
+      } else if (fn === "pvp_crear_mesa" || fn === "tombola_comprar" || fn === "tombola_estado") {
+        if (hayAdmin()) marcarUsuario(claims.sub);          // cambia su saldo (compra o cobro de sorteo)
       } else if (fn === "pvp_unirse_mesa" || fn === "pvp_cancelar_mesa" || fn === "pvp_rendirse" || fn === "pvp_tirar") {
         if (hayAdmin()) {
           marcarUsuario(claims.sub);
