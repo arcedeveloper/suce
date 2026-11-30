@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kambuchi jejoka — SUCE</title>
+<link rel="stylesheet" href="../css/styles.css">
+<link rel="stylesheet" href="../css/juegos.css">
+<link rel="stylesheet" href="../css/paraguay.css">
+</head>
+<body>
+  <div class="contenedor">
+    <div class="juego-wrap">
+      <a href="../index.html" class="volver">← Volver al lobby</a>
+      <div class="juego-top">
+        <div class="marca">🏺 Kambuchi jejoka</div>
+        <div class="derecha"><div class="saldo-pill"><span aria-hidden="true">🪙</span><span id="saldo">···</span></div></div>
+      </div>
+      <div class="py-franja sanjuan">🔥 Minijuegos de San Juan</div>
+      <section class="mesa">
+        <p class="mesa-titulo">Elegí un cántaro y rompelo</p>
+        <div class="sj-fuego" aria-hidden="true">🎉 🔥 🎉</div>
+        <div class="resultado" id="resultado"></div>
+      </section>
+      <div class="opciones sj-fila" id="opciones">
+        <button type="button" class="opcion" data-v="1">🏺<small>1</small></button>
+        <button type="button" class="opcion" data-v="2">🏺<small>2</small></button>
+        <button type="button" class="opcion" data-v="3">🏺<small>3</small></button>
+        <button type="button" class="opcion" data-v="4">🏺<small>4</small></button>
+        <button type="button" class="opcion" data-v="5">🏺<small>5</small></button>
+      </div>
+      <div id="rack"></div>
+      <button class="btn-jugar" id="btn-jugar">Jugar</button>
+      <div id="mensaje" role="status" style="position:absolute;left:-9999px"></div>
+      <details class="reglas"><summary>Cómo se juega y se paga</summary><p style="color:var(--text-dim);font-size:.86rem;margin:6px 0 8px">En San Juan se cuelgan cántaros con sorpresas y se rompen a golpes. Elegí uno. El contenido lo decide el sorteo, no la puntería.</p><table class="tabla-premios"><tr><td>Vacío (58 %)</td><td>pierde</td></tr><tr><td>Dulces (30 %)</td><td>×1,5</td></tr><tr><td>Monedas (10 %)</td><td>×3</td></tr><tr><td>Tesoro (2 %)</td><td>×10</td></tr></table></details>
+    </div>
+  </div>
+  <script src="../js/api.js"></script>
+  <script src="../js/juegos.js"></script>
+  <script>
+    Auth.requiereSesion("jugador");
+    const op = crearOpciones(document.getElementById("opciones"));
+    const ICONO = { vacio: "💨", dulces: "🍬", monedas: "🪙", tesoro: "💎" };
+    const NOMBRE = { vacio: "estaba vacío", dulces: "dulces", monedas: "monedas", tesoro: "¡el tesoro!" };
+    const botones = () => [...document.querySelectorAll("#opciones .opcion")];
+    function reiniciar() { botones().forEach((b) => { b.classList.remove("roto", "premio"); b.innerHTML = "🏺<small>" + b.dataset.v + "</small>"; }); }
+    Mesa.iniciar({ juego: "cantaro", inicial: 1000 });
+    document.getElementById("btn-jugar").onclick = (e) => {
+      if (!op.valor) { Mesa.ctrl.aviso("Elegí un cántaro"); return; }
+      Mesa.ronda(e.currentTarget, async (apuesta) => {
+        reiniciar(); op.bloquear(true);
+        try {
+          const data = await llamarRPC("jugar_cantaro", { p_apuesta: apuesta, p_cantaro: Number(op.valor) });
+          const premio = data.resultado.premio;
+          Sonido.tocar("click"); await Efectos.esperar(Efectos.reducido ? 0 : 500);
+          const otros = ["vacio", "vacio", "dulces", "monedas", "vacio", "dulces"];
+          botones().forEach((b) => {
+            const mio = b.dataset.v === op.valor;
+            const p = mio ? premio : otros[Math.floor(Math.random() * otros.length)];
+            b.classList.add("roto"); if (mio) b.classList.add("premio");
+            b.innerHTML = ICONO[p] + "<small>" + (mio ? "tuyo" : "") + "</small>"; b.style.opacity = mio ? 1 : .55;
+          });
+          Mesa.resultado({ apuesta, ganancia: data.ganancia, detalle: "El cántaro " + NOMBRE[premio] });
+          Mesa.setSaldo(data.saldo_nuevo);
+        } finally { op.bloquear(false); botones().forEach((b) => (b.style.opacity = "")); }
+      });
+    };
+  </script>
+</body>
+</html>

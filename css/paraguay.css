@@ -49,3 +49,25 @@
 @media (prefers-reduced-motion: reduce) { .taba { transition:none; } }
 
 .mesa.py-compacta { min-height: 0; padding-bottom: 18px; }
+
+/* San Juan */
+.sj-fila { display:grid; grid-template-columns:repeat(5,1fr); gap:8px; max-width:420px; margin:6px auto 0; }
+.sj-fila .opcion { padding:10px 4px; font-size:1.7rem; line-height:1; display:flex; flex-direction:column; align-items:center; gap:4px; }
+.sj-fila .opcion small { font-size:.7rem; color:var(--text-dim); font-weight:700; }
+.sj-fila .opcion.roto { opacity:.9; animation:sjRomper .5s ease-out; }
+.sj-fila .opcion.premio { border-color:#fbbf24; background:rgba(245,158,11,.2); }
+@keyframes sjRomper { 0%{transform:scale(1)} 30%{transform:scale(1.25) rotate(-8deg)} 100%{transform:scale(1)} }
+.sj-fuego { text-align:center; font-size:1.3rem; letter-spacing:6px; margin-bottom:6px; }
+.sj-palo { position:relative; width:84px; height:250px; margin:6px auto 0; }
+.sj-palo .tronco { position:absolute; left:50%; top:0; bottom:0; width:22px; transform:translateX(-50%); border-radius:8px;
+  background:repeating-linear-gradient(180deg,#a16207 0 14px,#78350f 14px 18px); box-shadow:inset 0 0 8px rgba(0,0,0,.4); }
+.sj-palo .marca { position:absolute; left:calc(50% + 18px); font-size:.72rem; font-weight:800; color:#fde68a; white-space:nowrap; }
+.sj-palo .cima { position:absolute; left:50%; top:-16px; transform:translateX(-50%); font-size:1.6rem; }
+.sj-palo .trepador { position:absolute; left:50%; bottom:0; font-size:1.9rem; transform:translateX(-50%); transition:bottom 1.6s cubic-bezier(.3,.7,.3,1); }
+.sj-palo .trepador.cae { transition:bottom .7s ease-in; }
+.sj-ruedo { position:relative; height:120px; max-width:420px; margin:6px auto 0; border-bottom:3px solid rgba(255,255,255,.18); overflow:hidden; }
+.sj-ruedo .toro { position:absolute; bottom:4px; right:-60px; font-size:2.6rem; transition:right .9s linear; filter:drop-shadow(0 0 8px #f97316); }
+.sj-ruedo .persona { position:absolute; bottom:4px; left:20%; font-size:2.4rem; transition:bottom .35s ease-out, transform .4s; }
+.sj-ruedo .persona.salta { bottom:56px; }
+.sj-ruedo .persona.golpe { transform:rotate(90deg) translateX(-10px); }
+.sj-ruedo .cuenta { position:absolute; top:6px; left:10px; font-weight:800; color:#fde68a; font-size:.85rem; }

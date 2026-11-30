@@ -144,10 +144,14 @@
       { id: "rango", nombre: "Dados Más o Menos", emoji: "🎯", tag: "Mesa", badge: "new", ruta: "juegos/rango.html" },
       { id: "penales", nombre: "Penales", emoji: "⚽", tag: "Instantáneo", badge: "new", ruta: "juegos/penales.html" },
       { id: "keno", nombre: "Keno", emoji: "🔢", tag: "Sorteo", badge: "", ruta: "juegos/keno.html" },
-      { id: "bingo", nombre: "Bingo", emoji: "🅱️", tag: "Sorteo", badge: "new", ruta: "juegos/bingo.html" },
+      { id: "loteria", nombre: "Lotería", emoji: "🎱", tag: "Paraguayos", badge: "new", ruta: "juegos/loteria.html" },
+      { id: "truco", nombre: "Truco", emoji: "🃏", tag: "Paraguayos", badge: "new", ruta: "juegos/truco.html" },
       { id: "nande_raspa", nombre: "Ñande Raspá", emoji: "🎟️", tag: "Paraguayos", badge: "new", ruta: "juegos/nande_raspa.html" },
       { id: "taba", nombre: "La Taba", emoji: "🦴", tag: "Paraguayos", badge: "new", ruta: "juegos/taba.html" },
       { id: "tombola", nombre: "Tómbola de los sueños", emoji: "🌙", tag: "Paraguayos", badge: "new", ruta: "juegos/tombola.html" },
+      { id: "cantaro", nombre: "Kambuchi jejoka", emoji: "🏺", tag: "Paraguayos", badge: "new", ruta: "juegos/cantaro.html" },
+      { id: "palo", nombre: "Yvyra sỹi", emoji: "🪵", tag: "Paraguayos", badge: "new", ruta: "juegos/palo.html" },
+      { id: "pelota_tata", nombre: "Pelota tata", emoji: "🔥", tag: "Paraguayos", badge: "new", ruta: "juegos/pelota_tata.html" },
       { id: "ruleta_suerte", nombre: "Rueda de la Suerte", emoji: "🎡", tag: "Instantáneo", badge: "hot", ruta: "juegos/rueda.html" },
       { id: "moneda", nombre: "Cara o Cruz", emoji: "🪙", tag: "Instantáneo", badge: "pop", ruta: "juegos/moneda.html" },
       { id: "hilo", nombre: "Alto o Bajo", emoji: "⬆️", tag: "Cartas", badge: "", ruta: "juegos/hilo.html" },
@@ -167,7 +171,7 @@
       { juego: "doble_ruleta", nombre: "Doble Ruleta", emoji: "🎡" },
       { juego: "tres_cartas", nombre: "Tres Cartas", emoji: "♠️" }
     ];
-    const NOMBRES_JUEGO = { taba: "La Taba", nande_raspa: "Ñande Raspá", tombola: "Tómbola de los sueños", tragamonedas: "Tragamonedas", ruleta: "Ruleta", blackjack: "Blackjack", poker: "Video Póker", baccarat: "Baccarat", dragon_tigre: "Dragon Tiger", plinko: "Plinko", crash: "Crash", minas: "Minas", dados: "Dados", sicbo: "Sic Bo", rango: "Dados Más o Menos", penales: "Penales", keno: "Keno", bingo: "Bingo", rasca: "Rasca y Gana", ruleta_suerte: "Rueda de la Suerte", moneda: "Cara o Cruz", hilo: "Alto o Bajo", carta_alta: "Carta Más Alta" };
+    const NOMBRES_JUEGO = { taba: "La Taba", nande_raspa: "Ñande Raspá", tombola: "Tómbola de los sueños", loteria: "Lotería", truco: "Truco", cantaro: "Kambuchi jejoka", palo: "Yvyra sỹi", pelota_tata: "Pelota tata", tragamonedas: "Tragamonedas", ruleta: "Ruleta", blackjack: "Blackjack", poker: "Video Póker", baccarat: "Baccarat", dragon_tigre: "Dragon Tiger", plinko: "Plinko", crash: "Crash", minas: "Minas", dados: "Dados", sicbo: "Sic Bo", rango: "Dados Más o Menos", penales: "Penales", keno: "Keno", bingo: "Bingo", rasca: "Rasca y Gana", ruleta_suerte: "Rueda de la Suerte", moneda: "Cara o Cruz", hilo: "Alto o Bajo", carta_alta: "Carta Más Alta" };
     const BADGES = { hot: "HOT", new: "NUEVO", pop: "POPULAR" };
     const $ = (id) => document.getElementById(id);
     const sinTilde = (s) => String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();

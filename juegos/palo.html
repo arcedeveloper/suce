@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Yvyra sỹi — SUCE</title>
+<link rel="stylesheet" href="../css/styles.css">
+<link rel="stylesheet" href="../css/juegos.css">
+<link rel="stylesheet" href="../css/paraguay.css">
+</head>
+<body>
+  <div class="contenedor">
+    <div class="juego-wrap">
+      <a href="../index.html" class="volver">← Volver al lobby</a>
+      <div class="juego-top">
+        <div class="marca">🪵 Yvyra sỹi</div>
+        <div class="derecha"><div class="saldo-pill"><span aria-hidden="true">🪙</span><span id="saldo">···</span></div></div>
+      </div>
+      <div class="py-franja sanjuan">🔥 Minijuegos de San Juan</div>
+      <section class="mesa">
+        <p class="mesa-titulo">Trepá el palo enjabonado</p>
+        <div class="sj-palo" id="palo"><div class="tronco"></div><div class="cima">🎁</div>
+          <div class="marca" style="top:2px">×20</div><div class="marca" style="top:33%">×4</div><div class="marca" style="top:66%">×2</div>
+          <div class="trepador" id="trepador">🧗</div></div>
+        <div class="resultado" id="resultado"></div>
+      </section>
+      <div id="rack"></div>
+      <button class="btn-jugar" id="btn-jugar">Jugar</button>
+      <div id="mensaje" role="status" style="position:absolute;left:-9999px"></div>
+      <details class="reglas"><summary>Cómo se juega y se paga</summary><p style="color:var(--text-dim);font-size:.86rem;margin:6px 0 8px">El palo está enjabonado: se trepa un poco y se resbala. Hasta dónde llegás lo decide el sorteo.</p><table class="tabla-premios"><tr><td>Resbalás al inicio (65,6 %)</td><td>pierde</td></tr><tr><td>Llegás al primer tercio (25 %)</td><td>×2</td></tr><tr><td>Llegás al segundo tercio (9 %)</td><td>×4</td></tr><tr><td>¡La cima! (0,4 %)</td><td>×20</td></tr></table></details>
+    </div>
+  </div>
+  <script src="../js/api.js"></script>
+  <script src="../js/juegos.js"></script>
+  <script>
+    Auth.requiereSesion("jugador");
+    const t = document.getElementById("trepador");
+    const ALT = { 0: "0px", 1: "70px", 2: "150px", 3: "222px" };
+    Mesa.iniciar({ juego: "palo", inicial: 1000 });
+    document.getElementById("btn-jugar").onclick = (e) => {
+      Mesa.ronda(e.currentTarget, async (apuesta) => {
+        t.classList.remove("cae"); t.style.bottom = "0px";
+        const data = await llamarRPC("jugar_palo", { p_apuesta: apuesta });
+        const nivel = data.resultado.nivel;
+        const sube = nivel === 0 ? 40 : parseInt(ALT[nivel]);
+        const cortar = Sonido.giro(1200, 10);
+        await Efectos.esperar(50); t.style.bottom = sube + "px";
+        await Efectos.esperar(Efectos.reducido ? 0 : 1700); cortar();
+        if (nivel === 0) { t.classList.add("cae"); t.style.bottom = "0px"; await Efectos.esperar(Efectos.reducido ? 0 : 700); }
+        const txt = ["¡Te resbalaste al inicio!", "Llegaste al primer tercio", "Casi en la cima", "¡¡LLEGASTE A LA CIMA!! 🎁"][nivel];
+        Mesa.resultado({ apuesta, ganancia: data.ganancia, detalle: txt });
+        Mesa.setSaldo(data.saldo_nuevo);
+      });
+    };
+  </script>
+</body>
+</html>
