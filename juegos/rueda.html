@@ -13,7 +13,7 @@
     <div class="juego-wrap">
       <a href="../index.html" class="volver">← Volver al lobby</a>
       <div class="juego-top">
-        <div class="marca">🎡 Rueda de la Suerte</div>
+        <div class="marca">🎪 Rueda de la Suerte</div>
         <div class="derecha"><div class="saldo-pill"><span aria-hidden="true">🪙</span><span id="saldo">···</span></div></div>
       </div>
 
@@ -63,8 +63,8 @@
       vueltas++;
       rue.style.transition = Efectos.reducido ? "none" : "";
       rue.style.transform = `rotate(${vueltas * 1800 - idx * paso}deg)`;
-      const t = Sonido.giro(4700, 42);
-      await Efectos.esperar(Efectos.reducido ? 0 : 4700); t(); Sonido.tocar("stop");
+      const t = setInterval(() => Sonido.tocar("tick"), 200);
+      await Efectos.esperar(Efectos.reducido ? 0 : 4700); clearInterval(t);
       etq.textContent = m === 0 ? "Sin premio" : `×${String(m).replace(".", ",")}`; etq.classList.remove("premio-flash"); void etq.offsetWidth; etq.classList.add("premio-flash");
       await Efectos.esperar(250);
       Mesa.resultado({ apuesta, ganancia: data.ganancia });
