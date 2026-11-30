@@ -408,3 +408,23 @@ function crearOpciones(host, onChange) {
   });
   return { get valor() { return st.valor; }, bloquear(b) { host.querySelectorAll("button").forEach((x) => (x.disabled = b)); } };
 }
+
+// Al jugar (tirar, girar, soltar…) la pantalla sube sola para ver el juego, sobre todo en el celular.
+(function () {
+  const BOTONES = ".btn-jugar, .btn-tirar, .btn-cobrar, #b-pedir, #b-plantar, #b-doblar, .tr-btn, .tr-mano .tr-cart";
+  function verJuego() {
+    const t = document.querySelector(".mesa, .tr-card");
+    if (!t) return;
+    const r = t.getBoundingClientRect();
+    const alto = window.innerHeight || document.documentElement.clientHeight;
+    if (r.top >= 56 && r.bottom <= alto) return;          // ya se ve entero: no mover
+    const reducido = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const y = Math.max(0, window.scrollY + r.top - 64);
+    window.scrollTo({ top: y, behavior: reducido ? "auto" : "smooth" });
+  }
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest && e.target.closest(BOTONES);
+    if (b && !b.disabled) setTimeout(verJuego, 60);
+  }, true);
+  window.verJuego = verJuego;
+})();
