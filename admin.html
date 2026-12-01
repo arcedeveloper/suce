@@ -190,7 +190,7 @@
         <div class="form-fila">
           <div><label>Usuario</label><input type="text" id="nuevo-username" placeholder="ej: juan" autocomplete="off"></div>
           <div><label>Contraseña temporal</label><input type="text" id="nuevo-password" placeholder="mín. 4 caracteres" autocomplete="off"></div>
-          <div><label>Fichas iniciales (opcional)</label><input type="number" id="nuevo-fichas" placeholder="0" min="0"></div>
+          <div><label>Fichas iniciales (opcional)</label><input type="text" inputmode="numeric" autocomplete="off" data-miles id="nuevo-fichas" placeholder="0"></div>
           <div><button onclick="crearUsuario()">Crear jugador</button></div>
         </div>
         <div class="mensaje" id="mensaje-crear"></div>
@@ -278,7 +278,7 @@
       <h3 id="acc-titulo"></h3>
       <div class="sub" id="acc-desc" style="margin-bottom:12px;"></div>
       <div class="chips" id="acc-chips"></div>
-      <input type="number" id="acc-monto" min="1" placeholder="Cantidad de fichas (ej: 10000)">
+      <input type="text" inputmode="numeric" autocomplete="off" data-miles id="acc-monto" placeholder="Cantidad de fichas (ej: 10.000)">
       <input type="text" id="acc-pass" placeholder="Nueva contraseña (mín. 4)" class="oculto" autocomplete="off">
       <div class="mensaje" id="acc-msg"></div>
       <div class="btns">
@@ -364,6 +364,13 @@ const clase = (n) => (n > 0 ? "pos" : n < 0 ? "neg" : "dim");
         cargarLimites();
       } catch (e) { m.textContent = e.message; }
     }
+    // Todo campo con data-miles muestra los puntos de mil mientras se escribe (5000 -> 5.000)
+    document.addEventListener("input", (ev) => {
+      const el = ev.target;
+      if (!el.matches || !el.matches("input[data-miles]")) return;
+      const n = Number(el.value.replace(/\D/g, "")) || 0;
+      el.value = n ? fmt(n) : "";
+    });
     const soloNumero = (id) => Number($(id).value.replace(/\D/g, "")) || 0;      // "50.000" -> 50000
     ["lim-jugador", "lim-total"].forEach((id) => $(id).addEventListener("input", (ev) => {
       editandoLimites = true;
@@ -565,7 +572,7 @@ async function cargarTodo(manual) {
     async function crearUsuario() {
       const username = $("nuevo-username").value.trim();
       const password = $("nuevo-password").value;
-      const fichas = parseInt($("nuevo-fichas").value, 10) || 0;
+      const fichas = Number($("nuevo-fichas").value.replace(/\D/g, "")) || 0;
       const msg = $("mensaje-crear");
       msg.textContent = "";
       if (!username || !password) return aviso(msg, "Completá usuario y contraseña", false);
@@ -604,7 +611,7 @@ async function cargarTodo(manual) {
       $("acc-pass").classList.toggle("oculto", !esPass);
       $("acc-chips").classList.toggle("oculto", esPass);
       $("acc-chips").innerHTML = [1000, 5000, 10000, 50000, 100000].map((n) =>
-        `<button class="secundario" onclick="$('acc-monto').value=${n}">${fmt(n)}</button>`).join("");
+        `<button class="secundario" onclick="$('acc-monto').value=fmt(${n})">${fmt(n)}</button>`).join("");
       $("acc-monto").value = ""; $("acc-pass").value = ""; $("acc-msg").textContent = "";
       $("modal-accion").classList.add("abierto");
       setTimeout(() => (esPass ? $("acc-pass") : $("acc-monto")).focus(), 50);
@@ -622,7 +629,7 @@ async function cargarTodo(manual) {
           if (!p || p.length < 4) return aviso(msg, "Mínimo 4 caracteres", false);
           await adminResetearPassword(id, p);
         } else {
-          const monto = parseInt($("acc-monto").value, 10);
+          const monto = Number($("acc-monto").value.replace(/\D/g, "")) || NaN;
           if (!monto || monto <= 0) return aviso(msg, "Ingresá una cantidad válida", false);
           const nuevoSaldo = tipo === "cargar" ? await adminCargarFichas(id, monto) : await adminQuitarFichas(id, monto);
           const u = usuarios.find((x) => x.id === id);
@@ -685,14 +692,14 @@ async function cargarTodo(manual) {
       $("tbody-juegos").innerHTML = catalogo.map((j) => `
         <tr>
           <td class="u-nombre">${nom(j)}<small>${esc(j.id)}</small></td>
-          <td class="num"><input type="number" min="1" step="100" value="${j.apuesta_min}" id="min-${esc(j.id)}" style="width:130px;margin:0;text-align:right;padding:8px 10px;"></td>
-          <td class="num"><input type="number" min="1" step="100" value="${j.apuesta_max}" id="max-${esc(j.id)}" style="width:130px;margin:0;text-align:right;padding:8px 10px;"></td>
+          <td class="num"><input type="text" inputmode="numeric" autocomplete="off" data-miles value="${fmt(j.apuesta_min)}" id="min-${esc(j.id)}" style="width:130px;margin:0;text-align:right;padding:8px 10px;"></td>
+          <td class="num"><input type="text" inputmode="numeric" autocomplete="off" data-miles value="${fmt(j.apuesta_max)}" id="max-${esc(j.id)}" style="width:130px;margin:0;text-align:right;padding:8px 10px;"></td>
           <td><label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin:0;"><input type="checkbox" id="on-${esc(j.id)}" ${j.activo ? "checked" : ""} style="width:auto;margin:0;"> ${j.activo ? "Activo" : "Apagado"}</label></td>
           <td><button class="mini" onclick="guardarJuego('${esc(j.id)}')">Guardar</button></td>
         </tr>`).join("");
     }
     async function guardarJuego(id) {
-      const min = parseInt($("min-" + id).value, 10), max = parseInt($("max-" + id).value, 10), on = $("on-" + id).checked;
+      const min = Number($("min-" + id).value.replace(/\D/g, "")) || NaN, max = Number($("max-" + id).value.replace(/\D/g, "")) || NaN, on = $("on-" + id).checked;
       const msg = $("mensaje-juegos");
       try {
         catalogo = await adminConfigJuego(id, min, max, on);
