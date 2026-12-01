@@ -360,7 +360,7 @@ const Mesa = {
     const neto = ganancia - apuesta;
     let cls, grande, chico = detalle || "";
     if (ganancia > apuesta) {
-      cls = "gana"; grande = `¡Ganaste ${fmtFichas(neto)}!`; chico = chico || `Cobrás ${fmtFichas(ganancia)} fichas`;
+      cls = "gana"; grande = `¡Ganaste ${fmtFichas(neto)}!`; chico = (chico || `Cobrás ${fmtFichas(ganancia)} fichas`) + " · ya está en tu saldo, podés volver a apostarlo";
       const mult = ganancia / apuesta;
       Efectos.lluvia(el.parentElement, Math.min(90, Math.round(26 + mult * 9)));
       Sonido.tocar(mult >= 5 ? "bigwin" : "win");
