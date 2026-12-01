@@ -66,16 +66,18 @@
       <div class="derecha"><div class="saldo-pill"><span aria-hidden="true">🪙</span><span id="saldo">···</span></div></div>
     </div>
 
+    <div class="resultado-grande" id="saldo-hero">
+      <div class="et">Tus fichas para jugar</div>
+      <div class="valor" id="saldo-grande">···</div>
+      <div class="txt">Este es tu saldo. Incluye todo lo que ganaste y es lo que usás para apostar.</div>
+    </div>
+
+    <h3 style="margin:22px 0 8px;font-size:1rem;text-align:center">Cómo te va <span class="dim" style="font-weight:400;font-size:.8rem">(es solo una estadística, no es otro saldo)</span></h3>
     <div class="resultado-grande" id="resultado-grande">
-      <div class="et">Tu resultado total</div>
+      <div class="et">Ganaste o perdiste en total</div>
       <div class="valor dim" id="neto">···</div>
       <div class="txt" id="neto-txt">Cargando tu cuenta…</div>
       <div class="hoy" id="hoy" style="display:none"></div>
-    </div>
-
-    <div class="gp">
-      <div class="gp-caja g"><small>Ganaste</small><b id="ganado">···</b><span>en jugadas ganadas</span></div>
-      <div class="gp-caja p"><small>Perdiste</small><b id="perdido">···</b><span>en jugadas perdidas</span></div>
     </div>
 
     <div class="kpis-c" id="kpis"></div>
@@ -84,8 +86,8 @@
       <h3>Por juego</h3>
       <div class="tabla-sc">
         <table>
-          <thead><tr><th>Juego</th><th class="n">Jugadas</th><th class="n">Ganaste</th><th class="n">Perdiste</th><th class="n">Resultado</th></tr></thead>
-          <tbody id="por-juego"><tr><td colspan="5" class="vacio">Cargando…</td></tr></tbody>
+          <thead><tr><th>Juego</th><th class="n">Jugadas</th><th class="n">Resultado</th></tr></thead>
+          <tbody id="por-juego"><tr><td colspan="3" class="vacio">Cargando…</td></tr></tbody>
         </table>
       </div>
     </div>
@@ -99,7 +101,7 @@
         </table>
       </div>
     </div>
-    <p class="dim" style="font-size:.78rem; text-align:center; margin:4px 0 24px;">Ganaste = lo que sumaste en las jugadas que ganaste (sin contar tu apuesta). Perdiste = lo que restaron las jugadas que perdiste. Las fichas que te carga el administrador no cuentan como ganancia.</p>
+    <p class="dim" style="font-size:.8rem; text-align:center; margin:4px 0 24px;">Tu saldo = fichas recibidas + lo que ganaste − lo que perdiste. Todo tu saldo se puede apostar. Las fichas que te carga el administrador no cuentan como ganancia.</p>
   </div>
 
   <script src="js/api.js"></script>
@@ -119,7 +121,7 @@
     const cuando = (t) => new Date(t).toLocaleString("es-PY", { timeZone: TZ, day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
 
     function pintar(r) {
-      $("saldo").textContent = fmtFichas(r.saldo);
+      $("saldo").textContent = fmtFichas(r.saldo); $("saldo-grande").textContent = fmtFichas(r.saldo);
       const res = Number(r.resultado), gan = Number(r.ganado), per = Number(r.perdido);
       const el = $("neto");
       el.textContent = (res < 0 ? "−" : res > 0 ? "+" : "") + fmtFichas(Math.abs(res)); el.className = "valor " + clase(res);
@@ -130,11 +132,9 @@
       const hoy = Number(r.resultado_hoy);
       const h = $("hoy"); h.style.display = Number(r.jugadas) ? "inline-block" : "none";
       h.innerHTML = `Hoy: <b class="${clase(hoy)}">${signo(hoy)}</b>`;
-      $("ganado").textContent = fmtFichas(gan);
-      $("perdido").textContent = fmtFichas(per);
 
       const k = [
-        ["Saldo actual", fmtFichas(r.saldo)], ["Fichas recibidas", fmtFichas(r.cargado)],
+        ["Fichas recibidas", fmtFichas(r.cargado)],
         ["Jugadas", fmtFichas(r.jugadas)], ["Mejor jugada", Number(r.mejor_premio) > 0 ? "+" + fmtFichas(r.mejor_premio) : "—"],
       ];
       $("kpis").innerHTML = k.map(([l, v]) => `<div class="kpi-c"><small>${l}</small><b>${v}</b></div>`).join("");
@@ -142,8 +142,8 @@
       $("por-juego").innerHTML = r.por_juego.length ? r.por_juego.map((j) => {
         const n = Number(j.ganado) - Number(j.perdido);
         return `<tr><td>${esc(nombreJuego(j.juego))}</td><td class="n">${fmtFichas(j.jugadas)}</td>
-                <td class="n pos">${fmtFichas(j.ganado)}</td><td class="n neg">${fmtFichas(j.perdido)}</td><td class="n ${clase(n)}"><b>${signo(n)}</b></td></tr>`;
-      }).join("") : `<tr><td colspan="5" class="vacio">Todavía no jugaste.</td></tr>`;
+                <td class="n ${clase(n)}"><b>${signo(n)}</b></td></tr>`;
+      }).join("") : `<tr><td colspan="3" class="vacio">Todavía no jugaste.</td></tr>`;
 
       $("movs").innerHTML = r.movimientos.length ? r.movimientos.map((m) => {
         const n = Number(m.neto);
