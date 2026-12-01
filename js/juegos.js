@@ -367,7 +367,7 @@ const Mesa = {
     } else if (ganancia === apuesta) {
       cls = "empata"; grande = "Apuesta devuelta"; Sonido.tocar("click");
     } else if (ganancia > 0) {
-      cls = "pierde"; grande = `Recuperás ${fmtFichas(ganancia)}`; chico = chico || `Perdés ${fmtFichas(apuesta - ganancia)}`; Sonido.tocar("lose");
+      cls = "pierde"; grande = `Perdiste ${fmtFichas(apuesta - ganancia)}`; chico = (chico ? chico + " · " : "") + `Te devolvemos ${fmtFichas(ganancia)} de las ${fmtFichas(apuesta)} que apostaste`; Sonido.tocar("lose");
     } else {
       cls = "pierde"; grande = "Sin premio"; chico = chico || `−${fmtFichas(apuesta)} fichas`; Sonido.tocar("lose");
     }
