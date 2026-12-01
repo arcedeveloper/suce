@@ -122,7 +122,7 @@
   .lim-fila b.rojo { color:#f87171; } .lim-fila b.ambar { color:#fbbf24; }
   .lim-aviso { background:rgba(229,72,77,.12); border:1px solid rgba(229,72,77,.4); color:#fecaca; padding:9px 12px; border-radius:10px; margin:10px 0; font-size:.86rem; }
   .lim-nota { color:var(--text-dim); font-size:.78rem; margin-top:10px; }
-  .adm-top { position:sticky; top:0; z-index:30; background:rgba(8,12,20,.92); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); padding-top:10px; padding-bottom:10px; margin-top:0; }
+  .adm-top { position:sticky; top:8px; z-index:30; background:rgba(10,14,24,.9); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); padding:10px 14px; margin-top:8px; border-radius:14px; border:1px solid rgba(255,255,255,.07); }
 </style>
 </head>
 <body>
@@ -134,7 +134,7 @@
       </div>
       <div class="acciones">
         <span class="actualizado" id="actualizado">Cargando…</span>
-        <button class="secundario" onclick="cargarTodo(true)">⟳ Actualizar</button>
+        <button class="secundario" onclick="location.reload()">⟳ Actualizar</button>
         <button class="secundario" onclick="Auth.cerrarSesion()">Salir</button>
       </div>
     </div>
