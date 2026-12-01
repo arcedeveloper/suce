@@ -24,8 +24,9 @@
   .gp-caja b { display: block; font-size: 1.55rem; margin: 4px 0 2px; font-variant-numeric: tabular-nums; }
   .gp-caja span { color: var(--text-dim); font-size: .74rem; }
   .gp-caja.g b { color: var(--green); } .gp-caja.p b { color: var(--red); }
-  .kpis-c { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
-  @media (max-width: 700px) { .kpis-c { grid-template-columns: repeat(2, 1fr); } .resultado-grande .valor { font-size: 2.1rem; } }
+  .kpis-c { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 14px; }
+  .kpis-c .kpi-c { flex: 1 1 150px; text-align: center; }
+  @media (max-width: 700px) { .resultado-grande .valor { font-size: 2.1rem; } }
   .kpi-c { background: linear-gradient(160deg, var(--bg-card-2), var(--bg-card)); border: 1px solid rgba(255,255,255,.06); border-radius: 14px; padding: 14px 14px 12px; }
   .kpi-c small { display: block; color: var(--text-dim); font-size: .74rem; }
   .kpi-c b { display: block; font-size: 1.25rem; margin-top: 4px; font-variant-numeric: tabular-nums; }
