@@ -127,6 +127,7 @@
       el.textContent = (res < 0 ? "−" : res > 0 ? "+" : "") + fmtFichas(Math.abs(res)); el.className = "valor " + clase(res);
       $("neto-txt").textContent = Number(r.jugadas) === 0 ? "Todavía no jugaste. ¡Elegí un juego en el lobby!"
         : res > 0 ? "Vas ganando. En total ganaste más de lo que perdiste."
+        : res < 0 ? "Vas perdiendo. En total perdiste más de lo que ganaste."
         : "Estás en cero: ganaste lo mismo que perdiste.";
       const hoy = Number(r.resultado_hoy);
       const h = $("hoy"); h.style.display = Number(r.jugadas) ? "inline-block" : "none";
