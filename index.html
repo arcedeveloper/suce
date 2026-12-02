@@ -33,7 +33,7 @@
         <div class="lb-ctas" id="hero-ctas"></div>
         <div class="lb-cifras">
           <div><b id="c-juegos">0</b><small>juegos para elegir</small></div>
-          <div><b id="c-vivo">0</b><small>mesas 1 contra 1</small></div>
+          <div><b id="c-vivo">0</b><small>juegos con otros jugadores</small></div>
           <div><b>24/7</b><small>abierto siempre</small></div>
         </div>
       </div>
@@ -82,7 +82,7 @@
     </section>
 
     <section class="lb-sec lb-rev" id="en-vivo">
-      <div class="lb-tit"><div><h2>Mesas en vivo 1 contra 1</h2><p>Creá una mesa o sentate en la de otro jugador. Juegan rondas seguidas hasta que a uno no le alcancen las fichas o se rinda; el que gana cada ronda se lleva la apuesta del otro.</p></div></div>
+      <div class="lb-tit"><div><h2>Juegos con otros jugadores</h2><p>Mesas 1 contra 1, Truco y Lotería con familia y amigos. En las mesas 1 contra 1, creá una mesa o sentate en la de otro jugador. Juegan rondas seguidas hasta que a uno no le alcancen las fichas o se rinda; el que gana cada ronda se lleva la apuesta del otro.</p></div></div>
       <div class="lb-grid" id="grid-en-vivo"></div>
     </section>
 
@@ -144,8 +144,6 @@
       { id: "rango", nombre: "Dados Más o Menos", emoji: "🎯", tag: "Mesa", badge: "new", ruta: "juegos/rango.html" },
       { id: "penales", nombre: "Penales", emoji: "⚽", tag: "Instantáneo", badge: "new", ruta: "juegos/penales.html" },
       { id: "keno", nombre: "Keno", emoji: "🔢", tag: "Sorteo", badge: "", ruta: "juegos/keno.html" },
-      { id: "loteria", nombre: "Lotería", emoji: "🎱", tag: "Paraguayos", badge: "new", ruta: "juegos/loteria.html" },
-      { id: "truco", nombre: "Truco", emoji: "🎴", tag: "Paraguayos", badge: "new", ruta: "juegos/truco.html" },
       { id: "nande_raspa", nombre: "Ñande Raspá", emoji: "🎟️", tag: "Paraguayos", badge: "new", ruta: "juegos/nande_raspa.html" },
       { id: "taba", nombre: "La Taba", emoji: "🦴", tag: "Paraguayos", badge: "new", ruta: "juegos/taba.html" },
       { id: "tombola", nombre: "Tómbola de los sueños", emoji: "🌙", tag: "Paraguayos", badge: "new", ruta: "juegos/tombola.html" },
@@ -169,7 +167,9 @@
       { juego: "generala", nombre: "Generala", emoji: "🏆" },
       { juego: "baccarat_duelo", nombre: "Duelo Baccarat", emoji: "♥️" },
       { juego: "doble_ruleta", nombre: "Doble Ruleta", emoji: "🎪" },
-      { juego: "tres_cartas", nombre: "Tres Cartas", emoji: "🂡" }
+      { juego: "tres_cartas", nombre: "Tres Cartas", emoji: "🂡" },
+      { juego: "truco", nombre: "Truco", emoji: "🎴", ruta: "juegos/truco.html", sub: "Contra otro jugador", reg: "truco" },
+      { juego: "loteria", nombre: "Lotería", emoji: "🎱", ruta: "juegos/loteria.html", sub: "Con familia y amigos", reg: "loteria" }
     ];
     const NOMBRES_JUEGO = { taba: "La Taba", nande_raspa: "Ñande Raspá", tombola: "Tómbola de los sueños", loteria: "Lotería", truco: "Truco", cantaro: "Kambuchi jejoka", palo: "Yvyra sỹi", pelota_tata: "Pelota tata", tragamonedas: "Tragamonedas", ruleta: "Ruleta", blackjack: "Blackjack", poker: "Video Póker", baccarat: "Baccarat", dragon_tigre: "Dragon Tiger", plinko: "Plinko", crash: "Crash", minas: "Minas", dados: "Dados", sicbo: "Sic Bo", rango: "Dados Más o Menos", penales: "Penales", keno: "Keno", bingo: "Bingo", rasca: "Rasca y Gana", ruleta_suerte: "Rueda de la Suerte", moneda: "Cara o Cruz", hilo: "Alto o Bajo", carta_alta: "Carta Más Alta" };
     const BADGES = { hot: "HOT", new: "NUEVO", pop: "POPULAR" };
@@ -237,13 +237,13 @@
     }
 
     function tarjeta(j, vivo) {
-      const id = vivo ? "pvp:" + j.juego : j.id, ruta = vivo ? `juegos/pvp.html?juego=${j.juego}` : j.ruta;
+      const id = vivo ? "pvp:" + j.juego : j.id, ruta = vivo ? (j.ruta || `juegos/pvp.html?juego=${j.juego}`) : j.ruta;
       const cat = vivo ? "1 vs 1" : j.tag, badge = vivo ? `<span class="tag vivo">● EN VIVO</span>` : (j.badge ? `<span class="tag ${j.badge}">${BADGES[j.badge]}</span>` : "");
       const fav = vivo ? "" : `<button class="fav ${favoritos.includes(j.id) ? "on" : ""}" aria-label="Favorito" aria-pressed="${favoritos.includes(j.id)}" onclick="toggleFav(event,'${j.id}')">${favoritos.includes(j.id) ? "★" : "☆"}</button>`;
-      return `<a href="${ruta}" class="lb-card" data-c="${cat}" onclick="irAJuego('${ruta}', true, '${vivo ? "" : j.id}'); return false;">
+      return `<a href="${ruta}" class="lb-card" data-c="${cat}" onclick="irAJuego('${ruta}', true, '${vivo ? (j.reg || "") : j.id}'); return false;">
         ${badge}${fav}
         <div class="arte"><span class="ico">${j.emoji}</span></div>
-        <div class="info"><div class="nom">${j.nombre}</div><div class="cat">${vivo ? "Contra otro jugador" : cat}</div>${vivo ? `<div class="espera" data-espera="${j.juego}"></div>` : ""}</div>
+        <div class="info"><div class="nom">${j.nombre}</div><div class="cat">${vivo ? (j.sub || "Contra otro jugador") : cat}</div>${vivo && !j.ruta ? `<div class="espera" data-espera="${j.juego}"></div>` : ""}</div>
         <span class="jugar">▶ Jugar</span></a>`;
     }
 
@@ -325,7 +325,7 @@
 
     const total = CATALOGO_JUEGOS.length + JUEGOS_EN_VIVO.length;
     contar($("c-juegos"), total); contar($("c-vivo"), JUEGOS_EN_VIVO.length);
-    $("sub-catalogo").textContent = `${CATALOGO_JUEGOS.length} juegos para jugar solo, más ${JUEGOS_EN_VIVO.length} mesas 1 contra 1. Marcá tus favoritos con la estrella.`;
+    $("sub-catalogo").textContent = `${CATALOGO_JUEGOS.length} juegos para jugar solo, más ${JUEGOS_EN_VIVO.length} juegos para jugar con otros. Marcá tus favoritos con la estrella.`;
     $("paso3").textContent = `Elegí entre ${total} juegos y mirá en tu cuenta cuánto vas ganando.`;
     $("anio").textContent = new Date().getFullYear();
     $("buscar").addEventListener("input", (e) => { texto = sinTilde(e.target.value.trim()); renderCatalogo(); });
