@@ -62,7 +62,7 @@
       const b = $("opciones").querySelector(`[data-v="${l}"]`); if (b && !b.disabled && op.valor !== l) b.click();
     }
     let apuntando = false, x0 = 0, movio = false;
-    $("arco").addEventListener("pointerdown", (ev) => { if (Mesa.ocupado) return; apuntando = true; movio = false; x0 = ev.clientX; apuntar(ladoEn(ev)); });
+    $("arco").addEventListener("pointerdown", (ev) => { if (Mesa.ocupado) return; try { $("arco").setPointerCapture(ev.pointerId); } catch (e) {} apuntando = true; movio = false; x0 = ev.clientX; apuntar(ladoEn(ev)); });
     $("arco").addEventListener("pointermove", (ev) => { if (!apuntando) return; if (Math.abs(ev.clientX - x0) > 14) movio = true; apuntar(ladoEn(ev)); });
     $("arco").addEventListener("pointerup", (ev) => { if (!apuntando) return; apuntando = false; apuntar(ladoEn(ev)); if (movio) $("btn-jugar").click(); });
     $("arco").addEventListener("pointercancel", () => { apuntando = false; });

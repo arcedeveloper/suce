@@ -73,7 +73,7 @@
     function colocar(l) { lado = l; per.style.left = X[l]; ruedo.querySelectorAll(".tt-carril").forEach((c) => c.classList.toggle("on", c.dataset.c === l && apuntando)); }
     colocar("centro");
     const carrilEn = (ev) => { const r = ruedo.getBoundingClientRect(); const f = (ev.clientX - r.left) / r.width; return f < 1/3 ? "izq" : f > 2/3 ? "der" : "centro"; };
-    ruedo.addEventListener("pointerdown", (ev) => { if (Mesa.ocupado) return; apuntando = true; movio = false; x0 = ev.clientX; colocar(carrilEn(ev)); });
+    ruedo.addEventListener("pointerdown", (ev) => { if (Mesa.ocupado) return; try { ruedo.setPointerCapture(ev.pointerId); } catch (e) {} apuntando = true; movio = false; x0 = ev.clientX; colocar(carrilEn(ev)); });
     ruedo.addEventListener("pointermove", (ev) => { if (!apuntando) return; if (Math.abs(ev.clientX - x0) > 14) movio = true; colocar(carrilEn(ev)); });
     ruedo.addEventListener("pointerup", (ev) => { if (!apuntando) return; colocar(carrilEn(ev)); apuntando = false; colocar(lado); Sonido.tocar("click"); if (movio) $("btn-jugar").click(); });
     ruedo.addEventListener("pointercancel", () => { apuntando = false; colocar(lado); });
