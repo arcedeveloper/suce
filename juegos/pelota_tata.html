@@ -35,7 +35,7 @@
       </div>
       <div class="py-franja sanjuan">🔥 Minijuegos de San Juan</div>
       <section class="mesa tt">
-        <p class="mesa-titulo" id="titulo">Esquivá al toro candil</p>
+        <p class="mesa-titulo" id="titulo">Deslizá el dedo: elegí tu carril y soltá para jugar</p>
         <div class="tt-ruedo" id="ruedo">
           <div class="tt-carril" data-c="izq"></div><div class="tt-carril" data-c="centro"></div><div class="tt-carril" data-c="der"></div>
           <div class="tt-cuenta" id="cuenta"></div>
@@ -55,9 +55,8 @@
       </div>
       <div id="rack"></div>
       <button class="btn-jugar" id="btn-jugar">Jugar</button>
-      <button type="button" class="btn-sec" id="btn-cancelar" style="display:none;width:100%;margin-top:8px;padding:12px;border-radius:14px;border:1px solid rgba(255,255,255,.18);background:transparent;color:var(--text-dim);font-weight:700">Cancelar</button>
       <div id="mensaje" role="status" style="position:absolute;left:-9999px"></div>
-      <details class="reglas"><summary>Cómo se juega y se paga</summary><p style="color:var(--text-dim);font-size:.86rem;margin:6px 0 8px">Elegí cuántas embestidas aguantás (de 1 a 5) y tocá Jugar. Antes de cada embestida elegís por dónde esquivás: <b>deslizá el dedo</b> o tocá el carril izquierdo, el del medio o el derecho. El toro elige su carril <b>al azar</b>: si cae en el mismo que vos, te alcanza; si no, esquivás. Cada embestida se esquiva 2 de cada 3 veces y tenés que esquivarlas todas para cobrar. Tu apuesta se descuenta recién cuando elegiste todos los carriles.</p><table class="tabla-premios"><tr><td>1 embestida</td><td>×1,42</td></tr><tr><td>2 embestidas</td><td>×2,13</td></tr><tr><td>3 embestidas</td><td>×3,2</td></tr><tr><td>4 embestidas</td><td>×4,8</td></tr><tr><td>5 embestidas</td><td>×7,2</td></tr></table></details>
+      <details class="reglas"><summary>Cómo se juega y se paga</summary><p style="color:var(--text-dim);font-size:.86rem;margin:6px 0 8px">Elegí cuántas embestidas aguantás (de 1 a 5). Después <b>deslizá el dedo</b> por el ruedo hasta el carril donde te querés quedar (izquierda, medio o derecha) y soltá: empieza solo. También podés tocar un carril y apretar Jugar. El toro elige su carril <b>al azar</b> en cada embestida: si cae en el tuyo, te alcanza; si no, esquivás. Cada embestida se esquiva 2 de cada 3 veces y tenés que esquivarlas todas para cobrar.</p><table class="tabla-premios"><tr><td>1 embestida</td><td>×1,42</td></tr><tr><td>2 embestidas</td><td>×2,13</td></tr><tr><td>3 embestidas</td><td>×3,2</td></tr><tr><td>4 embestidas</td><td>×4,8</td></tr><tr><td>5 embestidas</td><td>×7,2</td></tr></table></details>
     </div>
   </div>
   <script src="../js/api.js"></script>
@@ -70,56 +69,38 @@
     const toro = $("toro"), per = $("persona"), cuenta = $("cuenta"), aviso = $("aviso-toro"), ruedo = $("ruedo"), pasos = $("pasos");
     const rapido = (ms) => Efectos.esperar(Efectos.reducido ? 0 : ms);
     Mesa.iniciar({ juego: "pelota_tata", inicial: 1000 });
-    let eligiendo = false, n = 0, elegidos = [], btn = null;
-    function colocar(l) { per.style.left = X[l]; }
-    function resaltar(l) { ruedo.querySelectorAll(".tt-carril").forEach((c) => c.classList.toggle("on", c.dataset.c === l)); }
+    let lado = "centro", apuntando = false, x0 = 0, movio = false;
+    function colocar(l) { lado = l; per.style.left = X[l]; ruedo.querySelectorAll(".tt-carril").forEach((c) => c.classList.toggle("on", c.dataset.c === l && apuntando)); }
     colocar("centro");
-    function carrilEn(ev) { const r = ruedo.getBoundingClientRect(); const f = (ev.clientX - r.left) / r.width; return f < 1/3 ? "izq" : f > 2/3 ? "der" : "centro"; }
-    function textoPaso() { cuenta.textContent = "Embestida " + (elegidos.length + 1) + "/" + n + " · ¿por dónde esquivás?"; pasos.textContent = elegidos.map(() => "✅").join(" "); }
-    function terminarEleccion(cancelar) {
-      eligiendo = false; $("btn-cancelar").style.display = "none"; resaltar(null); op.bloquear(false);
-      if (cancelar) { cuenta.textContent = ""; pasos.textContent = ""; colocar("centro"); $("titulo").textContent = "Esquivá al toro candil"; }
-    }
-    ruedo.addEventListener("pointermove", (ev) => { if (!eligiendo || ev.buttons === 0 && ev.pointerType === "mouse") return; const l = carrilEn(ev); resaltar(l); colocar(l); });
-    ruedo.addEventListener("pointerdown", (ev) => { if (!eligiendo) return; const l = carrilEn(ev); resaltar(l); colocar(l); });
-    ruedo.addEventListener("pointerup", (ev) => {
-      if (!eligiendo) return;
-      const l = carrilEn(ev); elegidos.push(l); resaltar(null); colocar(l); Sonido.tocar("click");
-      if (elegidos.length < n) { textoPaso(); return; }
-      pasos.textContent = elegidos.map(() => "✅").join(" ");
-      const lista = elegidos.slice(); terminarEleccion(false); jugar(lista);
-    });
-    $("btn-cancelar").onclick = () => terminarEleccion(true);
+    const carrilEn = (ev) => { const r = ruedo.getBoundingClientRect(); const f = (ev.clientX - r.left) / r.width; return f < 1/3 ? "izq" : f > 2/3 ? "der" : "centro"; };
+    ruedo.addEventListener("pointerdown", (ev) => { if (Mesa.ocupado) return; apuntando = true; movio = false; x0 = ev.clientX; colocar(carrilEn(ev)); });
+    ruedo.addEventListener("pointermove", (ev) => { if (!apuntando) return; if (Math.abs(ev.clientX - x0) > 14) movio = true; colocar(carrilEn(ev)); });
+    ruedo.addEventListener("pointerup", (ev) => { if (!apuntando) return; colocar(carrilEn(ev)); apuntando = false; colocar(lado); Sonido.tocar("click"); if (movio) $("btn-jugar").click(); });
+    ruedo.addEventListener("pointercancel", () => { apuntando = false; colocar(lado); });
     $("btn-jugar").onclick = (e) => {
-      if (Mesa.ocupado || eligiendo) return;
+      if (Mesa.ocupado) return;
       if (!op.valor) { Mesa.ctrl.aviso("Elegí cuántas embestidas"); return; }
-      if (!Mesa.ctrl.valido()) { Mesa.ctrl.aviso(Mesa.ctrl.valor > Mesa.saldo ? "Tu saldo no alcanza para esta apuesta" : "Revisá el monto de la apuesta"); return; }
-      btn = e.currentTarget; n = Number(op.valor); elegidos = []; eligiendo = true; Mesa.ocultarResultado();
-      op.bloquear(true); $("btn-cancelar").style.display = ""; $("titulo").textContent = "Deslizá o tocá el carril por donde esquivás"; textoPaso();
-    };
-    function jugar(lista) {
+      const n = Number(op.valor), btn = e.currentTarget, mio = lado;
       Mesa.ronda(btn, async (apuesta) => {
-        op.bloquear(true); per.classList.remove("golpe", "salta");
+        op.bloquear(true); per.classList.remove("golpe", "salta"); pasos.textContent = "";
         try {
-          const data = await llamarRPC("jugar_pelota_tata", { p_apuesta: apuesta, p_carriles: lista.join(",") });
+          const data = await llamarRPC("jugar_pelota_tata", { p_apuesta: apuesta, p_carriles: Array(n).fill(mio).join(",") });
           const r = data.resultado, esq = r.esquivadas, toros = r.toros;
           let marcas = [];
           for (let i = 0; i < n; i++) {
-            cuenta.textContent = "Embestida " + (i + 1) + "/" + n;
-            colocar(lista[i]); per.classList.remove("salta");
+            cuenta.textContent = "Embestida " + (i + 1) + "/" + n; per.classList.remove("salta");
             toro.style.transition = "none"; toro.style.top = "-60px"; toro.style.left = X[toros[i]];
             aviso.style.left = X[toros[i]]; aviso.classList.add("on"); Sonido.tocar("click"); await rapido(800);
             aviso.classList.remove("on"); await rapido(30);
-            toro.style.transition = ""; toro.style.top = "100%"; 
-            const golpe = toros[i] === lista[i];
-            if (!golpe) { await rapido(260); per.classList.add("salta"); await rapido(400); marcas.push("✅"); pasos.textContent = marcas.join(" "); per.classList.remove("salta"); }
+            toro.style.transition = ""; toro.style.top = "100%";
+            if (toros[i] !== mio) { await rapido(260); per.classList.add("salta"); await rapido(400); marcas.push("✅"); pasos.textContent = marcas.join(" "); per.classList.remove("salta"); }
             else { await rapido(330); per.classList.add("golpe"); Sonido.tocar("lose"); marcas.push("💥"); pasos.textContent = marcas.join(" "); await rapido(600); break; }
           }
           Mesa.resultado({ apuesta, ganancia: data.ganancia, detalle: esq === n ? "¡Esquivaste todas!" : "Te alcanzó el toro" });
           Mesa.setSaldo(data.saldo_nuevo);
-        } finally { op.bloquear(false); toro.style.transition = "none"; toro.style.top = "-60px"; per.classList.remove("golpe", "salta"); cuenta.textContent = ""; $("titulo").textContent = "Esquivá al toro candil"; setTimeout(() => { pasos.textContent = ""; colocar("centro"); }, 2500); }
+        } finally { op.bloquear(false); toro.style.transition = "none"; toro.style.top = "-60px"; per.classList.remove("golpe", "salta"); cuenta.textContent = ""; setTimeout(() => { pasos.textContent = ""; }, 2500); }
       });
-    }
+    };
   </script>
 </body>
 </html>
