@@ -11,6 +11,10 @@
   .pn .cesped { height: 70px; max-width: 420px; margin: 0 auto; background: linear-gradient(#14532d, #052e16); border-radius: 0 0 14px 14px; position: relative; }
   .pn .arquero { position: absolute; bottom: 4px; left: 50%; font-size: 3rem; transform: translateX(-50%); transition: left .45s cubic-bezier(.2,.8,.3,1), transform .45s; }
   .pn .pelota { position: absolute; left: 50%; bottom: -52px; font-size: 2rem; transform: translateX(-50%); transition: left .5s cubic-bezier(.3,.8,.3,1), bottom .5s cubic-bezier(.3,.8,.3,1), transform .5s; z-index: 2; }
+  .pn .arco { touch-action: none; user-select: none; cursor: crosshair; }
+  .pn .mira { position: absolute; top: 40%; left: 50%; font-size: 2rem; transform: translate(-50%,-50%); opacity: .0; transition: left .12s, opacity .2s; pointer-events: none; z-index: 3; }
+  .pn .mira.on { opacity: .95; }
+  .pn .zona { position: absolute; top: 0; bottom: 0; width: 33.33%; pointer-events: none; transition: background .15s; }
   .pn .gol-txt { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: 'Playfair Display', serif; font-weight: 900; font-size: 2.6rem; opacity: 0; transition: opacity .3s; text-shadow: 0 0 24px currentColor; pointer-events: none; }
   .pn .gol-txt.on { opacity: 1; }
 </style>
@@ -24,8 +28,8 @@
         <div class="derecha"><div class="saldo-pill"><span aria-hidden="true">🪙</span><span id="saldo">···</span></div></div>
       </div>
       <section class="mesa pn">
-        <p class="mesa-titulo">Elegí hacia dónde patear</p>
-        <div class="arco" id="arco"><div class="arquero" id="arq">🧤</div><div class="gol-txt" id="gol"></div></div>
+        <p class="mesa-titulo">Deslizá el dedo por el arco y soltá para patear</p>
+        <div class="arco" id="arco"><div class="zona" id="z-izq" style="left:0"></div><div class="zona" id="z-centro" style="left:33.33%"></div><div class="zona" id="z-der" style="left:66.66%"></div><div class="mira" id="mira">🎯</div><div class="arquero" id="arq">🧤</div><div class="gol-txt" id="gol"></div></div>
         <div class="cesped"><div class="pelota" id="pelota">⚽</div></div>
         <div class="resultado" id="resultado"></div>
       </section>
@@ -39,7 +43,7 @@
       <div id="mensaje" role="status" style="position:absolute;left:-9999px"></div>
       <details class="reglas">
         <summary>Cómo se paga</summary>
-        <table class="tabla-premios"><tr><td>Hacés el gol</td><td>×1,42</td></tr><tr><td>Ataja el arquero</td><td>Perdés la apuesta</td></tr></table><p style="color:var(--text-dim);font-size:.82rem;margin:0 0 10px">Elegís un lado y el arquero se tira a uno de los tres lugares al azar. Si no adivina tu lado, es gol.</p>
+        <table class="tabla-premios"><tr><td>Hacés el gol</td><td>×1,42</td></tr><tr><td>Ataja el arquero</td><td>Perdés la apuesta</td></tr></table><p style="color:var(--text-dim);font-size:.82rem;margin:0 0 10px">Deslizá el dedo por el arco: donde lo soltás, patea (también podés tocar un lado y apretar ¡Patear!). El arquero se tira a uno de los tres lugares al azar. Si no adivina tu lado, es gol. Tu elección es real, pero el arquero se tira al azar: te atajan 1 de cada 3 veces.</p>
       </details>
     </div>
   </div>
@@ -51,9 +55,20 @@
     const op = crearOpciones($("opciones"));
     const X = { izq: "18%", centro: "50%", der: "82%" };
     Mesa.iniciar({ juego: "penales", inicial: 2000 });
-    function reset() { $("arq").style.left = "50%"; $("pelota").style.left = "50%"; $("pelota").style.bottom = "-52px"; $("pelota").style.transform = "translateX(-50%)"; $("gol").classList.remove("on"); }
+    const ladoEn = (ev) => { const r = $("arco").getBoundingClientRect(), f = (ev.clientX - r.left) / r.width; return f < 1/3 ? "izq" : f > 2/3 ? "der" : "centro"; };
+    function apuntar(l) {
+      $("mira").style.left = X[l]; $("mira").classList.add("on");
+      ["izq","centro","der"].forEach((k) => { $("z-" + k).style.background = k === l ? "rgba(94,234,212,.18)" : "transparent"; });
+      const b = $("opciones").querySelector(`[data-v="${l}"]`); if (b && !b.disabled && op.valor !== l) b.click();
+    }
+    let apuntando = false, x0 = 0, movio = false;
+    $("arco").addEventListener("pointerdown", (ev) => { if (Mesa.ocupado) return; apuntando = true; movio = false; x0 = ev.clientX; apuntar(ladoEn(ev)); });
+    $("arco").addEventListener("pointermove", (ev) => { if (!apuntando) return; if (Math.abs(ev.clientX - x0) > 14) movio = true; apuntar(ladoEn(ev)); });
+    $("arco").addEventListener("pointerup", (ev) => { if (!apuntando) return; apuntando = false; apuntar(ladoEn(ev)); if (movio) $("btn-jugar").click(); });
+    $("arco").addEventListener("pointercancel", () => { apuntando = false; });
+    function reset() { $("mira").classList.remove("on"); $("arq").style.left = "50%"; $("pelota").style.left = "50%"; $("pelota").style.bottom = "-52px"; $("pelota").style.transform = "translateX(-50%)"; $("gol").classList.remove("on"); }
     $("btn-jugar").onclick = (e) => {
-      if (!op.valor) { Mesa.ctrl.aviso("Elegí hacia dónde patear"); return; }
+      if (!op.valor) { Mesa.ctrl.aviso("Deslizá el dedo por el arco para elegir hacia dónde patear"); return; }
       Mesa.ronda(e.currentTarget, async (apuesta) => {
         op.bloquear(true); reset();
         try {
