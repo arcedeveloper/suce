@@ -51,7 +51,7 @@
     });
     Mesa.iniciar({ juego: "keno", inicial: 1000 });
     document.getElementById("btn-jugar").onclick = (e) => {
-      if (!mio) { Mesa.ctrl.aviso("Elegí un número del 1 al 40"); return; }
+      if (!mio) { Mesa.avisar("Elegí un número del 1 al 40"); return; }
       Mesa.ronda(e.currentTarget, async (apuesta) => {
         grilla.querySelectorAll("button").forEach((x) => x.classList.remove("bola", "acierto"));
         const data = await jugarKeno(apuesta, mio);

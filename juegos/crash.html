@@ -80,7 +80,7 @@
     }
     $("btn-jugar").onclick = (e) => {
       const obj = Math.round(Number(inp.value) * 100) / 100;
-      if (!(obj >= 1.1 && obj <= 100)) { Mesa.ctrl.aviso("Elegí un objetivo entre 1,10 y 100"); return; }
+      if (!(obj >= 1.1 && obj <= 100)) { Mesa.avisar("Elegí un objetivo entre 1,10 y 100"); return; }
       Mesa.ronda(e.currentTarget, async (apuesta) => {
         inp.disabled = true; curva.setAttribute("points", ""); ver(1, "Despegando…"); cohete.style.left = "4%"; cohete.style.top = "92%";
         try {

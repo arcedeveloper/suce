@@ -79,7 +79,7 @@
     ruedo.addEventListener("pointercancel", () => { apuntando = false; colocar(lado); });
     $("btn-jugar").onclick = (e) => {
       if (Mesa.ocupado) return;
-      if (!op.valor) { Mesa.ctrl.aviso("Elegí cuántas embestidas"); return; }
+      if (!op.valor) { Mesa.avisar("Elegí cuántas embestidas"); return; }
       const n = Number(op.valor), btn = e.currentTarget, mio = lado;
       Mesa.ronda(btn, async (apuesta) => {
         op.bloquear(true); per.classList.remove("golpe", "salta"); pasos.textContent = "";

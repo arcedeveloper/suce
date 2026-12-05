@@ -57,7 +57,10 @@ const Auth = {
   requiereSesion: (rolRequerido) => {
     const slot = rolRequerido ? slotDeRol(rolRequerido) : SLOT_PAGINA;
     if (!_leer(slot, "token") || (rolRequerido && _leer(slot, "rol") !== rolRequerido)) {
-      window.location.href = RAIZ + "login.html";
+      // Si venías de un enlace de invitación (juegos/xxx.html?sala=ABC), después del login volvés ahí
+      const destino = location.pathname.split("/").pop() + location.search;
+      const vuelta = RAIZ === "../" && /^[a-z_0-9]+\.html(\?[A-Za-z0-9_=&%.-]*)?$/.test(destino) ? "?next=" + encodeURIComponent("juegos/" + destino) : "";
+      window.location.href = RAIZ + "login.html" + vuelta;
     }
   }
 };

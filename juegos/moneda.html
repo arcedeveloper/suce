@@ -49,7 +49,7 @@
     const op = crearOpciones(document.getElementById("opciones"));
     Mesa.iniciar({ juego: "moneda", inicial: 1000 });
     document.getElementById("btn-jugar").onclick = (e) => {
-      if (!op.valor) { Mesa.ctrl.aviso("Elegí cara o cruz"); return; }
+      if (!op.valor) { Mesa.avisar("Elegí cara o cruz"); return; }
       Mesa.ronda(e.currentTarget, async (apuesta) => {
         op.bloquear(true);
         try {

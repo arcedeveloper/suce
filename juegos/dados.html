@@ -50,7 +50,7 @@
     const op = crearOpciones(document.getElementById("opciones"));
     Mesa.iniciar({ juego: "dados", inicial: 1000 });
     document.getElementById("btn-jugar").onclick = (e) => {
-      if (!op.valor) { Mesa.ctrl.aviso("Elegí alto o bajo"); return; }
+      if (!op.valor) { Mesa.avisar("Elegí alto o bajo"); return; }
       Mesa.ronda(e.currentTarget, async (apuesta) => {
         op.bloquear(true); suma.textContent = "";
         try {

@@ -46,7 +46,7 @@
     function reiniciar() { botones().forEach((b) => { b.classList.remove("roto", "premio"); b.innerHTML = "🏺<small>" + b.dataset.v + "</small>"; }); }
     Mesa.iniciar({ juego: "cantaro", inicial: 1000 });
     document.getElementById("btn-jugar").onclick = (e) => {
-      if (!op.valor) { Mesa.ctrl.aviso("Elegí un cántaro"); return; }
+      if (!op.valor) { Mesa.avisar("Elegí un cántaro"); return; }
       Mesa.ronda(e.currentTarget, async (apuesta) => {
         reiniciar(); op.bloquear(true);
         try {

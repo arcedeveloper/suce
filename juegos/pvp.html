@@ -106,6 +106,10 @@
         <p class="estado-sala"><span class="punto-vivo-chico"></span> Esperando que alguien se una a tu mesa...</p>
         <div style="font-size:2rem; margin:14px 0;">🪙 <span id="apuesta-esperando"></span></div>
         <p class="sub" id="detalle-esperando" style="margin-top:-6px;"></p>
+        <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0;">
+          <button onclick="invitarWhatsApp()">💬 Invitar por WhatsApp</button>
+          <button class="secundario" id="btn-copiar-inv" onclick="copiarInvitacion()">Copiar enlace</button>
+        </div>
         <button class="secundario" onclick="cancelarMesaActual()">Cancelar mesa</button>
       </div>
     </div>
@@ -212,12 +216,26 @@
     }
     crearOpciones($("opc-rondas"), (v) => { rondasSel = Number(v); actualizarTrae(); });
 
+    // Invitaciones por WhatsApp: el enlace lleva ?juego=X&mesa=ID
+    const mesaInvitada = Number(params.get("mesa")) || null;
+    const enlaceInvitacion = () => Invitar.base() + "?juego=" + juego + "&mesa=" + mesaActualId;
+    function invitarWhatsApp() {
+      Invitar.whatsapp(`¡Te desafío a ${cfg.nombre} 1 contra 1 en SUCE! Fichas virtuales, sin dinero real. Sentate acá:`, enlaceInvitacion());
+    }
+    async function copiarInvitacion() {
+      const ok = await Invitar.copiar(enlaceInvitacion());
+      $("btn-copiar-inv").textContent = ok ? "¡Enlace copiado!" : "No se pudo copiar";
+    }
     async function cargarMesasDisponibles() {
       const cont = $("lista-mesas");
       try {
         const mesas = await pvpMesasDisponibles(juego);
-        if (!mesas || mesas.length === 0) { cont.innerHTML = '<p class="sub">No hay mesas esperando ahora. ¡Creá una vos!</p>'; return; }
-        cont.innerHTML = mesas.map(m => `
+        const inv = mesaInvitada && (mesas || []).find(m => m.id === mesaInvitada);
+        const avisoInv = !mesaInvitada ? "" : inv
+          ? `<div class="mesa-item" style="border:1px solid var(--green,#2dd4bf);border-radius:12px;padding:10px;margin-bottom:10px;"><div class="mesa-info">🎉 <b>${inv.creador_username}</b> te invitó a jugar.<br><span class="sub">${inv.rondas} rondas de 🪙 ${fmtFichas(inv.apuesta)} · traés 🪙 ${fmtFichas(inv.fichas)}</span></div><button onclick="unirseAMesa(${inv.id})">Sentarme y jugar</button></div>`
+          : '<p class="sub">Esa mesa ya no está disponible (alguien se sentó o se canceló). Mirá las de abajo o creá una.</p>';
+        if (!mesas || mesas.length === 0) { cont.innerHTML = avisoInv + '<p class="sub">No hay mesas esperando ahora. ¡Creá una vos!</p>'; return; }
+        cont.innerHTML = avisoInv + mesas.filter(m => m.id !== mesaInvitada).map(m => `
           <div class="mesa-item">
             <span class="punto-vivo-chico"></span>
             <div class="mesa-info"><b>${m.creador_username}</b> espera rival<br><span class="sub">${m.rondas} rondas de 🪙 ${fmtFichas(m.apuesta)} · traés 🪙 ${fmtFichas(m.fichas)}</span></div>
@@ -228,9 +246,9 @@
 
     async function crearMesa() {
       const mensaje = $("mensaje-crear"); mensaje.textContent = "";
-      if (!Mesa.ctrl || !Mesa.ctrl.valido()) { Mesa.ctrl && Mesa.ctrl.aviso(Mesa.ctrl.valor > Mesa.saldo ? "Tu saldo no alcanza para esta apuesta" : "Revisá el monto de la apuesta"); return; }
+      if (!Mesa.ctrl || !Mesa.ctrl.valido()) { Mesa.ctrl && Mesa.avisar(Mesa.ctrl.valor > Mesa.saldo ? "Tu saldo no alcanza para esta apuesta" : "Revisá el monto de la apuesta"); return; }
       const apuesta = Mesa.ctrl.valor, total = apuesta * rondasSel;
-      if (total > Mesa.saldo) { Mesa.ctrl.aviso(`Para traer ${rondasSel} rondas necesitás 🪙 ${fmtFichas(total)}. Elegí menos rondas o una apuesta menor.`); return; }
+      if (total > Mesa.saldo) { Mesa.avisar(`Para traer ${rondasSel} rondas necesitás 🪙 ${fmtFichas(total)}. Elegí menos rondas o una apuesta menor.`); return; }
       try {
         mesaActualId = await llamarRPC("pvp_crear_mesa", { p_apuesta: apuesta, p_juego: juego, p_rondas: rondasSel });
         esperarRival({ apuesta, fichas_mesa: total });

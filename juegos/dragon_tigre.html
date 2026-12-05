@@ -56,7 +56,7 @@
     const dorso = () => { $("c-dragon").innerHTML = cartaHTML(0); $("c-tigre").innerHTML = cartaHTML(0); }; dorso();
     const abrir = (el, n) => { el.innerHTML = cartaHTML(n); void el.offsetWidth; el.firstElementChild.classList.add("abierta"); Sonido.tocar("carta"); };
     $("btn-jugar").onclick = (e) => {
-      if (!op.valor) { Mesa.ctrl.aviso("Elegí Dragón, Tigre o Empate"); return; }
+      if (!op.valor) { Mesa.avisar("Elegí Dragón, Tigre o Empate"); return; }
       Mesa.ronda(e.currentTarget, async (apuesta) => {
         op.bloquear(true);
         try {

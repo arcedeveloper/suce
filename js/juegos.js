@@ -307,6 +307,7 @@ const Mesa = {
   saldo: 0,
   ctrl: null,
   ocupado: false,
+  avisar(m, mal) { if (Mesa.ctrl) Mesa.ctrl.aviso(m, mal); },
   _timerResultado: null,
 
   pintarSaldo(n, animar) {
@@ -408,6 +409,16 @@ function crearOpciones(host, onChange) {
   });
   return { get valor() { return st.valor; }, bloquear(b) { host.querySelectorAll("button").forEach((x) => (x.disabled = b)); } };
 }
+
+// Invitar por WhatsApp o copiar el enlace (Lotería, Truco y mesas 1 contra 1)
+const Invitar = {
+  whatsapp(texto, url) {
+    const w = window.open("https://wa.me/?text=" + encodeURIComponent(texto + "\n" + url), "_blank", "noopener");
+    if (!w) location.href = "https://wa.me/?text=" + encodeURIComponent(texto + "\n" + url);
+  },
+  async copiar(url) { try { await navigator.clipboard.writeText(url); return true; } catch (e) { return false; } },
+  base() { return location.origin + location.pathname; }
+};
 
 // Al jugar (tirar, girar, soltar…) la pantalla sube sola para ver el juego, sobre todo en el celular.
 (function () {

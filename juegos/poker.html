@@ -96,7 +96,7 @@
         await Efectos.esperar(400);
         Mesa.resultado({ apuesta: Number(e.apuesta), ganancia: Number(e.ganancia), detalle: NOM[e.jugada] });
         Mesa.setSaldo(e.saldo_nuevo);
-      } catch (err) { Mesa.ctrl.aviso(err.message || "No se pudo", true); }
+      } catch (err) { Mesa.avisar(err.message || "No se pudo", true); }
       finally { ocupado = false; $("btn-cambiar").disabled = false; }
     };
     (async () => { try { const e = await llamarRPC("poker_estado"); if (e.activa) { apuestaMano = Number(e.apuesta); Mesa.setSaldo(e.saldo_nuevo, false); fase(true); await mostrar(e.mano); } } catch (err) {} })();

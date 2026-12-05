@@ -54,7 +54,7 @@
     const op = crearOpciones(document.getElementById("opciones"));
     Mesa.iniciar({ juego: "hilo", inicial: 1000 });
     document.getElementById("btn-jugar").onclick = (e) => {
-      if (!op.valor) { Mesa.ctrl.aviso("Elegí más alta o más baja"); return; }
+      if (!op.valor) { Mesa.avisar("Elegí más alta o más baja"); return; }
       Mesa.ronda(e.currentTarget, async (apuesta) => {
         op.bloquear(true);
         try {

@@ -98,13 +98,13 @@
         const e = await llamarRPC("minas_revelar", { p_casilla: i });
         if (e.terminada) { if (e.explotó === undefined) { cas[i].classList.add("gema"); cas[i].textContent = "💎"; Sonido.tocar("win"); } else Sonido.tocar("lose"); await terminar(e); }
         else { Sonido.tocar("ficha"); pintar(e); }
-      } catch (err) { Mesa.ctrl.aviso(err.message || "No se pudo", true); cas.forEach((c, k) => (c.disabled = c.classList.contains("gema"))); }
+      } catch (err) { Mesa.avisar(err.message || "No se pudo", true); cas.forEach((c, k) => (c.disabled = c.classList.contains("gema"))); }
       finally { ocupado = false; }
     }
     $("grilla").addEventListener("click", (ev) => { const b = ev.target.closest(".cas"); if (b && !b.disabled) revelar(Number(b.dataset.i)); });
     $("btn-cobrar").onclick = async () => {
       if (ocupado || !vivo) return; ocupado = true; $("btn-cobrar").disabled = true;
-      try { Sonido.tocar("click"); await terminar(await llamarRPC("minas_cobrar")); } catch (err) { Mesa.ctrl.aviso(err.message || "No se pudo cobrar", true); } finally { ocupado = false; }
+      try { Sonido.tocar("click"); await terminar(await llamarRPC("minas_cobrar")); } catch (err) { Mesa.avisar(err.message || "No se pudo cobrar", true); } finally { ocupado = false; }
     };
     $("btn-jugar").onclick = (ev) => {
       Mesa.ronda(ev.currentTarget, async (apuesta) => {

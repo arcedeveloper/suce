@@ -83,8 +83,8 @@
     Mesa.iniciar({ juego: "ruleta", inicial: 1000 });
     document.getElementById("btn-jugar").onclick = (e) => {
       let tipo = esModo(), valor;
-      if (tipo === "color") { valor = colores.valor; if (!valor) { Mesa.ctrl.aviso("Elegí rojo o negro"); return; } }
-      else { valor = numIn.value; if (valor === "" || +valor < 0 || +valor > 36 || !Number.isInteger(+valor)) { Mesa.ctrl.aviso("Ingresá un número entero de 0 a 36"); return; } }
+      if (tipo === "color") { valor = colores.valor; if (!valor) { Mesa.avisar("Elegí rojo o negro"); return; } }
+      else { valor = numIn.value; if (valor === "" || +valor < 0 || +valor > 36 || !Number.isInteger(+valor)) { Mesa.avisar("Ingresá un número entero de 0 a 36"); return; } }
       Mesa.ronda(e.currentTarget, async (apuesta) => {
         grande.textContent = ""; grande.className = "numero-grande";
         const data = await jugarRuleta(apuesta, tipo, valor);

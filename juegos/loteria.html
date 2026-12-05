@@ -76,6 +76,20 @@
     const $ = (id) => document.getElementById(id);
     const refrescarSaldo = async () => { try { $("saldo").textContent = fmtFichas(Number(await obtenerMiSaldo()) || 0); } catch (e) {} };
     let timer = null, codigoActual = null, ultimaSacada = null, vozOn = true, ult = null, tFetch = 0;
+    let autoMarcar = false; try { autoMarcar = localStorage.getItem("suce_lt_auto") === "1"; } catch (e) {}
+    const guardarAuto = () => { try { localStorage.setItem("suce_lt_auto", autoMarcar ? "1" : "0"); } catch (e) {} };
+    // Marcado automático (opcional): marca por vos los números que salieron y están en tus cartones. Cantar sigue siendo cosa tuya.
+    async function marcarSolos(est) {
+      if (!autoMarcar || est.estado !== "jugando") return;
+      const sac = new Set(est.sacadas);
+      for (const c of est.mis_cartones) {
+        for (const n of c.numeros) {
+          if (n !== 0 && sac.has(n) && !c.marcas.includes(n)) {
+            try { await llamarRPC("loteria_marcar", { p_codigo: est.codigo, p_carton: c.id, p_numero: n }); c.marcas.push(n); } catch (e) {}
+          }
+        }
+      }
+    }
     const parar = () => { clearTimeout(timer); timer = null; };
 
     // ---------------------------------------------------------- Voz del cantor (opcional)
@@ -93,11 +107,12 @@
       const precio = h("select", { class: "lt-input" }, [500, 1000, 2000, 5000, 10000].map((p) => h("option", { value: p }, "Cartón: 🪙 " + fmtFichas(p))));
       precio.value = 1000;
       const publica = h("select", { class: "lt-input" }, h("option", { value: "1" }, "Pública (aparece en la lista)"), h("option", { value: "0" }, "Privada (solo con código)"));
+      const velocidad = h("select", { class: "lt-input" }, h("option", { value: "6" }, "Normal · un número cada 6 s"), h("option", { value: "4" }, "Rápida · un número cada 4 s"));
       const enlace = h("input", { class: "lt-input", maxlength: 200, placeholder: "https:// enlace de videollamada (opcional)", style: "flex:1 1 100%" });
       const msg = h("div", { class: "lt-aviso", role: "status" });
       const btnCrear = h("button", { class: "lt-btn pri", type: "button", onclick: async () => {
         btnCrear.disabled = true; msg.textContent = ""; msg.className = "lt-aviso";
-        try { const r = await llamarRPC("loteria_crear", { p_nombre: nombre.value, p_precio: Number(precio.value), p_publica: publica.value === "1", p_enlace_video: enlace.value || null }); entrar(r.codigo); }
+        try { const r = await llamarRPC("loteria_crear", { p_nombre: nombre.value, p_precio: Number(precio.value), p_publica: publica.value === "1", p_enlace_video: enlace.value || null, ...(velocidad.value === "4" ? { p_velocidad: 4 } : {}) }); entrar(r.codigo); }
         catch (e) { msg.textContent = e.message || "No se pudo crear"; msg.className = "lt-aviso mal"; btnCrear.disabled = false; }
       } }, "Crear sala");
       const cod = h("input", { class: "lt-input", maxlength: 8, placeholder: "CÓDIGO", style: "width:130px;text-transform:uppercase;letter-spacing:2px" });
@@ -107,9 +122,9 @@
         h("div", { class: "lt-card" }, h("h3", {}, "¿Te pasaron un código?"), h("div", { class: "lt-fila" }, cod, btnCod)),
         h("div", { class: "lt-card" }, h("h3", {}, "Crear una sala"),
           h("p", { class: "lt-sub", style: "margin:0 0 10px" }, "Jugá con tu familia o amigos: creá una sala privada y compartí el código. Si querés verse las caras, pegá un enlace de videollamada (Meet, Zoom, Jitsi…)."),
-          h("div", { class: "lt-fila" }, nombre, precio, publica, enlace, btnCrear), msg),
+          h("div", { class: "lt-fila" }, nombre, precio, publica, velocidad, enlace, btnCrear), msg),
         h("details", { class: "reglas" }, h("summary", {}, "Cómo se juega"),
-          h("p", { class: "lt-sub" }, "Comprás de 1 a 3 cartones. Sale un número cada 6 segundos y el cantor lo anuncia. Si lo tenés en tu cartón, lo apretás para marcarlo: si te olvidás, no cuenta. Cantá ¡LÍNEA!, ¡ESQUINAS! o ¡LLENO! apenas lo completes: gana el primero en cantar bien. Del pozo se descuenta 5 % de la casa y se reparte: línea 20 %, esquinas 20 %, cartón lleno 60 %. Si nadie canta, se devuelven los cartones."))
+          h("p", { class: "lt-sub" }, "Comprás de 1 a 3 cartones. Sale un número cada 6 segundos (4 en las salas rápidas) y el cantor lo anuncia. Si lo tenés en tu cartón, lo apretás para marcarlo: si te olvidás, no cuenta. Cantá ¡LÍNEA!, ¡ESQUINAS! o ¡LLENO! apenas lo completes: gana el primero en cantar bien. Del pozo se descuenta 5 % de la casa y se reparte: línea 20 %, esquinas 20 %, cartón lleno 60 %. Si nadie canta, se devuelven los cartones."))
       );
       const cargar = async () => {
         try {
@@ -136,7 +151,7 @@
       let est = null;
       try { est = await llamarRPC("loteria_estado", { p_codigo: codigoActual }); }
       catch (e) { $vista.replaceChildren(h("div", { class: "lt-card" }, h("p", {}, e.message || "No se pudo abrir la sala"), h("button", { class: "lt-btn", type: "button", onclick: vistaSalas }, "Volver a las salas"))); return; }
-      ult = est; tFetch = Date.now(); pintar(est);
+      await marcarSolos(est); ult = est; tFetch = Date.now(); pintar(est);
       if (est.estado === "terminada" || est.estado === "cancelada") { refrescarSaldo(); return; }
       timer = setTimeout(ciclo, est.estado === "jugando" ? 1500 : 2000);
     }
@@ -150,10 +165,11 @@
       const premios = ["linea", "esquinas", "lleno"], nombresP = { linea: "Línea", esquinas: "Esquinas", lleno: "Cartón lleno" };
       nodos.push(h("div", { class: "lt-card" },
         h("div", { class: "lt-fila", style: "justify-content:space-between" },
-          h("div", {}, h("b", {}, e.nombre), h("div", { class: "lt-sub" }, e.publica ? "Sala pública" : "Sala privada")),
+          h("div", {}, h("b", {}, e.nombre), h("div", { class: "lt-sub" }, (e.publica ? "Sala pública" : "Sala privada") + (e.intervalo === 4 ? " · rápida (4 s)" : ""))),
           h("div", { style: "text-align:right" }, h("div", { class: "lt-sub" }, "Código"), h("div", { class: "lt-cod" }, e.codigo))),
         h("div", { class: "lt-fila", style: "margin:8px 0" },
-          h("button", { class: "lt-btn", type: "button", onclick: async () => { const url = location.origin + location.pathname + "?sala=" + e.codigo; try { await navigator.clipboard.writeText(url); setAviso("Enlace copiado: pasaselo a quien quieras invitar"); } catch (x) { setAviso("Código: " + e.codigo); } } }, "Copiar enlace de invitación"),
+          h("button", { class: "lt-btn pri", type: "button", onclick: () => Invitar.whatsapp(`¡Te invito a jugar a la Lotería en SUCE! Sala «${e.nombre}» (fichas virtuales, sin dinero real). Entrá acá:`, Invitar.base() + "?sala=" + e.codigo) } , "💬 Invitar por WhatsApp"),
+          h("button", { class: "lt-btn", type: "button", onclick: async () => { const url = Invitar.base() + "?sala=" + e.codigo; setAviso((await Invitar.copiar(url)) ? "Enlace copiado: pasaselo a quien quieras invitar" : "Código: " + e.codigo); } }, "Copiar enlace"),
           e.enlace_video && /^https:\/\//.test(e.enlace_video) ? h("a", { class: "lt-btn", href: e.enlace_video, target: "_blank", rel: "noopener noreferrer", style: "text-decoration:none" }, "📹 Abrir videollamada") : null),
         h("div", { class: "lt-pozo" }, premios.map((p) => {
           const g = e.premios[p];
@@ -197,7 +213,9 @@
           h("div", {}, h("div", { class: "lt-frase" }, ultimo ? cabalaFrase(ultimo) : "Preparando el bolillero…", h("small", {}, ultimo ? `Salieron ${sac.length} de 75 números` : "Preparate, ya empieza")),
             h("div", { class: "lt-sub", id: "prox" }, ""))),
         h("div", { class: "lt-hist" }, sac.slice(-14, -1).reverse().map((n) => h("span", {}, n))),
-        h("div", { class: "lt-fila", style: "margin-top:8px" }, h("button", { class: "lt-btn", type: "button", onclick: (ev) => { vozOn = !vozOn; ev.target.textContent = vozOn ? "🔊 Voz del cantor: sí" : "🔇 Voz del cantor: no"; if (!vozOn) speechSynthesis.cancel(); } }, vozOn ? "🔊 Voz del cantor: sí" : "🔇 Voz del cantor: no")));
+        h("div", { class: "lt-fila", style: "margin-top:8px" },
+          h("button", { class: "lt-btn", type: "button", onclick: (ev) => { autoMarcar = !autoMarcar; guardarAuto(); ev.target.textContent = autoMarcar ? "✋ Marcar mis números solos: sí" : "✋ Marcar mis números solos: no"; if (autoMarcar && ult) { marcarSolos(ult).then(() => pintar(ult)); } } }, autoMarcar ? "✋ Marcar mis números solos: sí" : "✋ Marcar mis números solos: no"),
+          h("button", { class: "lt-btn", type: "button", onclick: (ev) => { vozOn = !vozOn; ev.target.textContent = vozOn ? "🔊 Voz del cantor: sí" : "🔇 Voz del cantor: no"; if (!vozOn) speechSynthesis.cancel(); } }, vozOn ? "🔊 Voz del cantor: sí" : "🔇 Voz del cantor: no")));
     }
     function tick() {
       const el = $("prox"); if (!el || !ult || ult.estado !== "jugando") return;

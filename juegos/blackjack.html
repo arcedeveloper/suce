@@ -170,7 +170,7 @@
       if (ocupado || !enCurso) return;
       ocupado = true; ["b-pedir", "b-plantar", "b-doblar"].forEach((i) => ($(i).disabled = true));
       try { Sonido.tocar("click"); const e = await llamarRPC(fn); if (fn === "blackjack_doblar") Mesa.setSaldo(Mesa.saldo - apuestaMano); await mostrar(e); }
-      catch (err) { Mesa.ctrl.aviso(err.message || "No se pudo", true); }
+      catch (err) { Mesa.avisar(err.message || "No se pudo", true); }
       finally { ocupado = false; if (enCurso) { $("b-pedir").disabled = $("b-plantar").disabled = false; } }
     }
     $("b-pedir").onclick = () => accion("blackjack_pedir");

@@ -68,7 +68,7 @@
     $("arco").addEventListener("pointercancel", () => { apuntando = false; });
     function reset() { $("mira").classList.remove("on"); $("arq").style.left = "50%"; $("pelota").style.left = "50%"; $("pelota").style.bottom = "-52px"; $("pelota").style.transform = "translateX(-50%)"; $("gol").classList.remove("on"); }
     $("btn-jugar").onclick = (e) => {
-      if (!op.valor) { Mesa.ctrl.aviso("Deslizá el dedo por el arco para elegir hacia dónde patear"); return; }
+      if (!op.valor) { Mesa.avisar("Deslizá el dedo por el arco para elegir hacia dónde patear"); return; }
       Mesa.ronda(e.currentTarget, async (apuesta) => {
         op.bloquear(true); reset();
         try {

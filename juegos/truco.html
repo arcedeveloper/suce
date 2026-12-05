@@ -63,6 +63,7 @@
   </div>
   <script src="../js/api.js"></script>
   <script src="../js/juegos.js"></script>
+  <script src="../js/truco_local.js"></script>
   <script>
     Auth.requiereSesion("jugador");
     const $vista = document.getElementById("vista");
@@ -75,7 +76,7 @@
     const $ = (id) => document.getElementById(id);
     const refrescarSaldo = async () => { try { $("saldo").textContent = fmtFichas(Number(await obtenerMiSaldo()) || 0); } catch (e) {} };
     const monto = (n) => "🪙 " + fmtFichas(n);
-    let timer = null, mesaActual = null, aviso = "", ocupado = false, estadoAnt = null, tFetch = 0, ult = null;
+    let practica = null, timer = null, mesaActual = null, aviso = "", ocupado = false, estadoAnt = null, tFetch = 0, ult = null;
     const parar = () => { clearTimeout(timer); timer = null; };
     const PALOS_ES = [["e", "⚔️", "espada"], ["b", "🌿", "basto"], ["o", "🪙", "oro"], ["c", "🍷", "copa"]];
     const cartaEl = (c, opts = {}) => {
@@ -83,19 +84,26 @@
       const el = h(opts.boton ? "button" : "div", { class: "tr-cart " + cls + (opts.extra ? " " + opts.extra : ""), type: opts.boton ? "button" : null, "aria-label": `${n} de ${nombre}`, disabled: opts.boton && opts.off ? "" : null, onclick: opts.onclick || null }, h("span", { class: "n" }, String(n)), h("span", { class: "p", "aria-hidden": "true" }, ico));
       return el;
     };
+    // Las jugadas van al servidor, salvo en la práctica contra la casa (todo local, sin fichas)
+    const rpcT = async (fn, a) => (practica ? TrucoLocal.rpc(practica, fn, a) : llamarRPC(fn, a));
     const NOMBRE_CANTO = { envido: "Envido", real_envido: "Real envido", falta_envido: "Falta envido", truco: "Truco", retruco: "Retruco", vale_cuatro: "Vale cuatro" };
 
     // ------------------------------------------------------------ Lobby
-    async function vistaLobby() {
-      parar(); mesaActual = null; estadoAnt = null; history.replaceState(null, "", location.pathname);
+    async function vistaLobby(inv0) {
+      const invitada = typeof inv0 === "number" && inv0 > 0 ? inv0 : null;
+      parar(); practica = null; mesaActual = null; estadoAnt = null; history.replaceState(null, "", location.pathname);
       $("volver").textContent = "← Volver al lobby"; $("volver").setAttribute("href", "../index.html"); $("volver").onclick = null;
       const lista = h("div", {}, h("div", { class: "tr-sub" }, "Buscando mesas…"));
       const ap = h("select", { class: "tr-input" }, [500, 1000, 2000, 5000, 10000, 20000].map((p) => h("option", { value: p }, "Apuesta " + monto(p))));
       ap.value = 1000;
       const msg = h("div", { class: "tr-aviso", role: "status" });
+      const invit = h("div", {});
       const crear = h("button", { class: "tr-btn pri", type: "button", onclick: async () => { crear.disabled = true; try { const r = await llamarRPC("truco_crear_mesa", { p_apuesta: Number(ap.value) }); refrescarSaldo(); entrar(r.mesa); } catch (e) { msg.textContent = e.message; crear.disabled = false; } } }, "Crear mesa y esperar rival");
+      const prac = h("button", { class: "tr-btn", type: "button", onclick: () => { practica = TrucoLocal.nueva(Auth.getUsername() || "Vos"); mesaActual = "practica"; estadoAnt = null; aviso = ""; $("volver").textContent = "← Mesas"; $("volver").setAttribute("href", "#"); $("volver").onclick = (ev) => { ev.preventDefault(); parar(); vistaLobby(); }; ciclo(); } }, "🤖 Practicar contra la casa");
       $vista.replaceChildren(
+        invit,
         h("div", { class: "tr-card" }, h("h3", {}, "Mesas esperando rival"), lista),
+        h("div", { class: "tr-card" }, h("h3", {}, "¿No hay nadie? Practicá"), h("p", { class: "tr-sub", style: "margin:0 0 10px" }, "Jugás contra la casa, sin apostar ni ganar fichas. Sirve para aprender o para no esperar."), prac),
         h("div", { class: "tr-card" }, h("h3", {}, "Crear una mesa"), h("p", { class: "tr-sub", style: "margin:0 0 10px" }, "Cada jugador pone la apuesta al sentarse. Gana el primero en llegar a 15 puntos y cobra 1,9 veces la apuesta."), h("div", { class: "tr-fila" }, ap, crear), msg),
         h("details", { class: "reglas" }, h("summary", {}, "Reglas"), h("p", { class: "tr-sub" }, "Mazo español de 40 cartas, 3 cartas cada uno, mejor de tres bazas. Cantos: Envido (2), Real envido (3) y Falta envido (lo que le falta al líder para 15), solo antes de tu primera carta. Truco (2), Retruco (3) y Vale cuatro (4): el rival puede querer, no querer (el que cantó suma el valor anterior) o subir. Irse al mazo regala la mano. Sin flor. Tenés 75 segundos por jugada: si te pasás, perdés la partida. Orden de cartas: 1 de espada, 1 de basto, 7 de espada, 7 de oro, los 3, los 2, 1 de oro y copa, 12, 11, 10, 7 de copa y basto, 6, 5, 4."))
       );
@@ -104,6 +112,8 @@
         if (mesaActual) return;
         try {
           const ms = await llamarRPC("truco_mesas");
+          const inv = invitada && ms.find((x) => x.mesa === invitada);
+          invit.replaceChildren(...(inv ? [h("div", { class: "tr-card", style: "border-color:#2dd4bf" }, h("h3", {}, "🎉 Te invitaron a jugar"), h("p", { class: "tr-sub", style: "margin:0 0 10px" }, `${inv.creador} te espera. Apuesta ${monto(inv.apuesta)}.`), h("button", { class: "tr-btn pri", type: "button", onclick: async (ev) => { ev.target.disabled = true; try { const r = await llamarRPC("truco_unirse", { p_mesa: inv.mesa }); refrescarSaldo(); entrar(r.mesa); } catch (e) { msg.textContent = e.message; ev.target.disabled = false; } } }, "Sentarme y jugar"))] : invitada ? [h("div", { class: "tr-card" }, h("p", { class: "tr-sub", style: "margin:0" }, "Esa mesa ya no está disponible (alguien se sentó o se canceló). Mirá las mesas de abajo o creá una."))] : []));
           lista.replaceChildren(...(ms.length ? ms.map((x) => h("div", { class: "tr-mesa" }, h("div", {}, h("b", {}, x.creador), h("div", { class: "tr-sub" }, "Apuesta " + monto(x.apuesta))),
             h("button", { class: "tr-btn pri", type: "button", onclick: async (ev) => { ev.target.disabled = true; try { const r = await llamarRPC("truco_unirse", { p_mesa: x.mesa }); refrescarSaldo(); entrar(r.mesa); } catch (e) { msg.textContent = e.message; ev.target.disabled = false; } } }, "Jugar"))) : [h("div", { class: "tr-sub" }, "No hay mesas abiertas. Creá una y esperá a que se sume alguien.")]));
         } catch (e) { lista.replaceChildren(h("div", { class: "tr-sub" }, e.message)); }
@@ -122,21 +132,24 @@
     async function ciclo() {
       if (!mesaActual || ocupado) { if (mesaActual) timer = setTimeout(ciclo, 800); return; }
       let est;
-      try { est = await llamarRPC("truco_estado", { p_mesa: mesaActual }); }
+      try { est = await rpcT("truco_estado", { p_mesa: mesaActual }); }
       catch (e) { $vista.replaceChildren(h("div", { class: "tr-card" }, h("p", {}, e.message), h("button", { class: "tr-btn", type: "button", onclick: vistaLobby }, "Volver a las mesas"))); return; }
       ult = est; tFetch = Date.now(); pintar(est); estadoAnt = est;
       if (est.estado === "terminada" || est.estado === "cancelada") { refrescarSaldo(); return; }
-      timer = setTimeout(ciclo, est.estado === "jugando" ? 1200 : 2000);
+      timer = setTimeout(ciclo, practica ? 500 : est.estado === "jugando" ? 1200 : 2000);
     }
     async function accion(fn, args) {
       if (ocupado) return; ocupado = true; aviso = "";
-      try { await llamarRPC(fn, { p_mesa: mesaActual, ...args }); Sonido.tocar("click"); } catch (e) { aviso = e.message; }
+      try { await rpcT(fn, { p_mesa: mesaActual, ...args }); Sonido.tocar("click"); } catch (e) { aviso = e.message; }
       ocupado = false; parar(); ciclo();
     }
 
     function pintar(e) {
       if (e.estado === "abierta") {
         $vista.replaceChildren(h("div", { class: "tr-card tr-fin" }, h("h3", {}, "Esperando rival…"), h("p", { class: "tr-sub" }, "Apuesta " + monto(e.apuesta) + ". Apenas alguien se sume, empieza la partida."),
+          h("div", { class: "tr-fila", style: "justify-content:center;margin-bottom:10px" },
+            h("button", { class: "tr-btn pri", type: "button", onclick: () => Invitar.whatsapp(`¡Te desafío a un Truco 1 contra 1 en SUCE! Apuesta ${fmtFichas(e.apuesta)} fichas virtuales (sin dinero real). Sentate acá:`, Invitar.base() + "?mesa=" + e.mesa) }, "💬 Invitar por WhatsApp"),
+            h("button", { class: "tr-btn", type: "button", onclick: async (ev) => { const ok = await Invitar.copiar(Invitar.base() + "?mesa=" + e.mesa); ev.target.textContent = ok ? "¡Enlace copiado!" : "No se pudo copiar"; } }, "Copiar enlace")),
           h("button", { class: "tr-btn", type: "button", onclick: async () => { try { await llamarRPC("truco_cancelar", { p_mesa: e.mesa }); refrescarSaldo(); vistaLobby(); } catch (x) { aviso = x.message; } } }, "Cancelar mesa (devuelve tu apuesta)")));
         return;
       }
@@ -180,13 +193,16 @@
         e.mi_envido !== null && e.mi_envido !== undefined ? h("div", { class: "tr-sub", style: "text-align:center" }, `Tus puntos de envido: ${e.mi_envido}` + (e.nivel > 1 ? ` · se juega a ${e.nivel}` : "")) : null,
         h("div", { class: "tr-acciones", style: "margin-top:10px" }, btns),
         h("div", { class: "tr-aviso", role: "status" }, aviso),
-        e.estado === "jugando" ? h("div", { class: "tr-sub", style: "text-align:center", id: "reloj" }) : null,
+        e.estado === "jugando" && !e.practica ? h("div", { class: "tr-sub", style: "text-align:center", id: "reloj" }) : null,
         h("ul", { class: "tr-log" }, e.log.map((l) => h("li", {}, l))))];
-      if (e.estado === "jugando") nodos.push(h("div", { class: "tr-fila", style: "justify-content:center" }, h("button", { class: "tr-btn peligro", type: "button", onclick: () => { if (confirm("¿Rendirte? Perdés la apuesta.")) accion("truco_rendirse"); } }, "Rendirme"), h("span", { class: "tr-sub" }, "Apuesta " + monto(e.apuesta))));
+      if (e.estado === "jugando") nodos.push(h("div", { class: "tr-fila", style: "justify-content:center" }, h("button", { class: "tr-btn peligro", type: "button", onclick: () => { if (confirm(e.practica ? "¿Rendirte en la práctica?" : "¿Rendirte? Perdés la apuesta.")) accion("truco_rendirse"); } }, "Rendirme"), h("span", { class: "tr-sub" }, e.practica ? "Práctica · sin fichas" : "Apuesta " + monto(e.apuesta))));
       if (e.estado === "terminada") {
         const gane = e.ganador === yo;
         const motivo = { puntos: "llegó a 15 puntos", inactividad: "se quedó sin tiempo", rendicion: "se rindió" }[e.motivo_fin] || "";
-        nodos.push(h("div", { class: "tr-card tr-fin" }, h("div", { class: "gr" }, gane ? "¡Ganaste! 🎉" : "Perdiste esta vez"), h("p", { class: "tr-sub" }, `${gane ? "" : nom(e.ganador) + " ganó: "}${gane ? "Cobraste " + monto(Math.round(e.apuesta * 1.9)) : motivo}`), h("button", { class: "tr-btn pri", type: "button", onclick: vistaLobby }, "Volver a las mesas")));
+        const neto = Math.round(e.apuesta * 1.9) - e.apuesta;
+        const titulo = e.practica ? (gane ? "¡Ganaste la práctica! 🎉" : "La casa ganó esta vez") : gane ? "¡Ganaste " + monto(neto) + "! 🎉" : "Perdiste " + monto(e.apuesta);
+        const detalle = e.practica ? "Práctica sin fichas: no cambió tu saldo." : gane ? `Cobraste ${monto(Math.round(e.apuesta * 1.9))} (tu apuesta más la ganancia).` : `${nom(e.ganador)} ganó (${motivo}).`;
+        nodos.unshift(h("div", { class: "tr-card tr-fin", style: "border-color:" + (gane ? "#fde68a" : "rgba(248,113,113,.5)") }, h("div", { class: "gr" }, titulo), h("p", { class: "tr-sub" }, detalle), h("div", { class: "tr-fila", style: "justify-content:center" }, h("button", { class: "tr-btn pri", type: "button", onclick: vistaLobby }, "Volver a las mesas"), e.practica ? h("button", { class: "tr-btn", type: "button", onclick: () => { practica = TrucoLocal.nueva(Auth.getUsername() || "Vos"); estadoAnt = null; parar(); ciclo(); } }, "Otra práctica") : null)));
         if (!estadoAnt || estadoAnt.estado !== "terminada") Sonido.tocar(gane ? "moneda" : "click");
       }
       if (e.estado === "cancelada") nodos.push(h("div", { class: "tr-card tr-fin" }, h("p", {}, "Mesa cancelada."), h("button", { class: "tr-btn", type: "button", onclick: vistaLobby }, "Volver")));
@@ -194,14 +210,14 @@
       if (e.estado === "jugando") reloj();
     }
     function reloj() {
-      const el = $("reloj"); if (!el || !ult || ult.estado !== "jugando") return;
+      const el = $("reloj"); if (!el || !ult || ult.estado !== "jugando" || ult.segundos_restantes === null) return;
       const s = Math.max(0, Math.ceil(ult.segundos_restantes - (Date.now() - tFetch) / 1000));
       el.textContent = `Tiempo para jugar: ${s} s`; setTimeout(reloj, 500);
     }
 
     refrescarSaldo();
     const pre = new URLSearchParams(location.search).get("mesa");
-    if (pre) entrar(Number(pre)); else vistaLobby();
+    if (pre) vistaLobby(Number(pre)); else vistaLobby();
   </script>
 </body>
 </html>

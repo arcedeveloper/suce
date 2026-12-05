@@ -69,7 +69,7 @@
     const valor = (r) => (r >= 10 ? 0 : r);
     const parcial = (a) => a.reduce((s, r) => s + valor(r), 0) % 10;
     $("btn-jugar").onclick = (e) => {
-      if (!op.valor) { Mesa.ctrl.aviso("Elegí Jugador, Banca o Empate"); return; }
+      if (!op.valor) { Mesa.avisar("Elegí Jugador, Banca o Empate"); return; }
       Mesa.ronda(e.currentTarget, async (apuesta) => {
         op.bloquear(true);
         try {

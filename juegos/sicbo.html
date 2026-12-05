@@ -56,8 +56,8 @@
     $("nums").addEventListener("click", (e) => { const b = e.target.closest("button[data-n]"); if (!b) return; numero = Number(b.dataset.n); $("nums").querySelectorAll("button").forEach((x) => x.classList.toggle("sel", x === b)); Sonido.tocar("click"); });
     Mesa.iniciar({ juego: "sicbo", inicial: 2000 });
     $("btn-jugar").onclick = (e) => {
-      if (!tipo) { Mesa.ctrl.aviso("Elegí cómo querés apostar"); return; }
-      if (tipo === "numero" && !numero) { Mesa.ctrl.aviso("Elegí el número del 1 al 6"); return; }
+      if (!tipo) { Mesa.avisar("Elegí cómo querés apostar"); return; }
+      if (tipo === "numero" && !numero) { Mesa.avisar("Elegí el número del 1 al 6"); return; }
       Mesa.ronda(e.currentTarget, async (apuesta) => {
         op.bloquear(true); $("suma").textContent = "";
         try {
