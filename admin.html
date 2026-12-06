@@ -151,24 +151,15 @@
       <div class="panel" id="panel-limites">
         <div class="lim-cab">
           <div>
-            <h3 style="margin:0 0 4px;">🎯 Límites de ganancia</h3>
-            <div class="sub" style="font-size:.8rem;">Solo avisan: nadie se frena y todos siguen jugando.</div>
+            <h3 style="margin:0 0 4px;">🎯 Tope de pago por jugada</h3>
+            <div class="sub" style="font-size:.8rem;">Ninguna jugada contra la casa paga más que esto, aunque la tabla del juego diga más. Las mesas entre jugadores no se tocan.</div>
           </div>
           <div class="lim-form">
-            <div><label for="lim-jugador">Tope por jugador</label><input type="text" id="lim-jugador" inputmode="numeric" autocomplete="off"></div>
-            <div><label for="lim-total">Tope total</label><input type="text" id="lim-total" inputmode="numeric" autocomplete="off"></div>
-            <button onclick="guardarLimites()">Guardar</button>
+            <div><label for="lim-jugada">Máximo por jugada</label><input type="text" id="lim-jugada" inputmode="numeric" autocomplete="off"></div>
+            <button onclick="guardarTope()">Guardar</button>
           </div>
         </div>
         <div id="lim-msg" class="sub" style="min-height:1.1em; margin-top:6px; font-size:.8rem;"></div>
-        <div id="lim-aviso" class="lim-aviso oculto"></div>
-        <div style="display:flex; justify-content:space-between; font-size:.86rem; margin-top:6px;">
-          <span>Suman los que van ganando: <b id="lim-suma">0</b> de <span id="lim-tope-total">0</span></span>
-          <span class="sub" id="lim-casa"></span>
-        </div>
-        <div class="lim-barra"><i id="lim-barra-total"></i></div>
-        <div id="lim-lista"></div>
-        <div class="lim-nota">Ganancia de un jugador = lo que ganó menos lo que perdió jugando, menos las fichas que le retiraste con «Quitar fichas». Si le retirás fichas, su aviso baja.</div>
       </div>
       <div class="kpis" id="kpis"></div>
 
@@ -332,36 +323,18 @@ const clase = (n) => (n > 0 ? "pos" : n < 0 ? "neg" : "dim");
     let detId = null;
 
 
-    // ---- Límites de ganancia (solo aviso) ----
-    let editandoLimites = false;
-    async function cargarLimites() {
-      try { renderLimites(await llamarRPC("admin_limites_estado")); }
-      catch (e) { $("lim-msg").textContent = "No se pudieron cargar los límites (¿corriste limites_ganancia.sql en Neon?)"; }
+    // ---- Tope de pago por jugada (lo aplica el servidor) ----
+    async function cargarTope() {
+      try { const t = await llamarRPC("admin_tope_jugada_get"); if (!topeEditando) $("lim-jugada").value = fmt(Number(t)); }
+      catch (e) { $("lim-msg").textContent = "No se pudo cargar el tope (¿corriste 10_tope_por_jugada.sql en Neon?)"; }
     }
-    function renderLimites(d) {
-      const tj = Number(d.tope_jugador), tt = Number(d.tope_total), suma = Number(d.total_ganadores), casa = Number(d.resultado_casa);
-      if (!editandoLimites) { $("lim-jugador").value = fmt(tj); $("lim-total").value = fmt(tt); }
-      $("lim-suma").textContent = "🪙 " + fmt(suma); $("lim-tope-total").textContent = "🪙 " + fmt(tt);
-      $("lim-casa").textContent = (casa >= 0 ? "La casa va +" : "La casa va −") + fmt(Math.abs(casa));
-      const pct = Math.min(100, Math.round(suma * 100 / tt)), b = $("lim-barra-total");
-      b.style.width = pct + "%"; b.className = pct >= 90 ? "alta" : pct >= 70 ? "med" : "";
-      const sobre = Number(d.cantidad_sobre_tope), av = $("lim-aviso"), msgs = [];
-      if (suma >= tt) msgs.push(`Los ganadores ya suman 🪙 ${fmt(suma)}: pasaron el tope total de 🪙 ${fmt(tt)}.`);
-      else if (pct >= 90) msgs.push(`Los ganadores están cerca del tope total (${pct} %).`);
-      if (sobre > 0) msgs.push(sobre === 1 ? `1 jugador pasó el tope de 🪙 ${fmt(tj)}.` : `${sobre} jugadores pasaron el tope de 🪙 ${fmt(tj)} por jugador.`);
-      av.classList.toggle("oculto", msgs.length === 0); av.innerHTML = msgs.map(esc).join("<br>");
-      const lista = d.jugadores || [];
-      $("lim-lista").innerHTML = lista.length ? lista.map((j) => {
-        const pj = Number(j.pendiente), p = Math.min(100, Math.round(pj * 100 / tj)), cls = pj >= tj ? "alta" : p >= 80 ? "med" : "";
-        return `<div class="lim-fila"><span>${esc(j.username)}</span><div class="lim-barra"><i class="${cls}" style="width:${p}%"></i></div><b class="${pj >= tj ? "rojo" : p >= 80 ? "ambar" : ""}">🪙 ${fmt(pj)}</b></div>`;
-      }).join("") : '<div class="sub" style="padding:8px 0;">Nadie va ganando todavía.</div>';
-    }
-    async function guardarLimites() {
+    let topeEditando = false;
+    async function guardarTope() {
       const m = $("lim-msg"); m.textContent = "Guardando…";
       try {
-        await llamarRPC("admin_limites_set", { p_tope_jugador: soloNumero("lim-jugador"), p_tope_total: soloNumero("lim-total") });
-        editandoLimites = false; m.textContent = "Guardado ✔"; setTimeout(() => { if (m.textContent === "Guardado ✔") m.textContent = ""; }, 2500);
-        cargarLimites();
+        await llamarRPC("admin_tope_jugada_set", { p_tope: soloNumero("lim-jugada") });
+        topeEditando = false; m.textContent = "Guardado ✔"; setTimeout(() => { if (m.textContent === "Guardado ✔") m.textContent = ""; }, 2500);
+        cargarTope();
       } catch (e) { m.textContent = e.message; }
     }
     // Todo campo con data-miles muestra los puntos de mil mientras se escribe (5000 -> 5.000)
@@ -372,8 +345,8 @@ const clase = (n) => (n > 0 ? "pos" : n < 0 ? "neg" : "dim");
       el.value = n ? fmt(n) : "";
     });
     const soloNumero = (id) => Number($(id).value.replace(/\D/g, "")) || 0;      // "50.000" -> 50000
-    ["lim-jugador", "lim-total"].forEach((id) => $(id).addEventListener("input", (ev) => {
-      editandoLimites = true;
+    ["lim-jugada"].forEach((id) => $(id).addEventListener("input", (ev) => {
+      topeEditando = true;
       const n = soloNumero(id);
       ev.target.value = n ? fmt(n) : "";                                          // pone los puntos mientras escribís
     }));
@@ -392,7 +365,7 @@ async function cargarTodo(manual) {
     const [m, u, a] = await Promise.all([adminMetricas(), adminListaUsuarios(), adminActividad(40)]);
     metricas = m; usuarios = u; actividad = a;
     renderKPIs(); renderGraficos(); renderUsuarios(); renderActividad();
-    cargarLimites();
+    cargarTope();
     mostrarError("");
     $("actualizado").dataset.base = "Actualizado " + new Date().toLocaleTimeString("es-PY", { timeZone: TZ });
     pintarEnVivo();
