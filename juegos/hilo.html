@@ -38,7 +38,7 @@
 
       <details class="reglas">
         <summary>Cómo se paga</summary>
-        <table class="tabla-premios"><tr><td>Acertás</td><td>×1,9</td></tr><tr><td>Misma carta</td><td>Pierde</td></tr></table><p style="color:var(--text-dim);font-size:.82rem;margin:0 0 10px">El orden va de A (la más baja) a K (la más alta).</p>
+        <table class="tabla-premios"><tr><td>Acertás</td><td>×1,9</td></tr><tr><td>Misma carta</td><td>Te devolvemos la apuesta</td></tr></table><p style="color:var(--text-dim);font-size:.82rem;margin:0 0 10px">El orden va de A (la más baja) a K (la más alta).</p>
       </details>
     </div>
   </div>
@@ -64,7 +64,7 @@
           await Efectos.esperar(450);
           abrir(nue, data.resultado.carta_nueva); Sonido.tocar("carta");
           await Efectos.esperar(Efectos.reducido ? 0 : 900);
-          if (data.ganancia > 0) nue.firstElementChild.classList.add("ganadora");
+          if (data.ganancia > apuesta) nue.firstElementChild.classList.add("ganadora");
           Mesa.resultado({ apuesta, ganancia: data.ganancia });
           Mesa.setSaldo(data.saldo_nuevo);
         } finally { op.bloquear(false); }

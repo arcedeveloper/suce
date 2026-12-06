@@ -34,7 +34,7 @@
 
       <details class="reglas">
         <summary>Cómo se paga</summary>
-        <table class="tabla-premios"><tr><td>Tu carta es mayor</td><td>×1,9</td></tr><tr><td>Empate o menor</td><td>Pierde</td></tr></table><p style="color:var(--text-dim);font-size:.82rem;margin:0 0 10px">El orden va de A (la más baja) a K (la más alta).</p>
+        <table class="tabla-premios"><tr><td>Tu carta es mayor</td><td>×1,9</td></tr><tr><td>Empate</td><td>Te devolvemos la apuesta</td></tr><tr><td>Tu carta es menor</td><td>Pierde</td></tr></table><p style="color:var(--text-dim);font-size:.82rem;margin:0 0 10px">El orden va de A (la más baja) a K (la más alta).</p>
       </details>
     </div>
   </div>
@@ -54,7 +54,7 @@
       await Efectos.esperar(Efectos.reducido ? 0 : 800);
       casa.innerHTML = cartaHTML(data.resultado.carta_casa); void casa.offsetWidth; casa.firstElementChild.classList.add("abierta"); Sonido.tocar("carta");
       await Efectos.esperar(Efectos.reducido ? 0 : 900);
-      if (data.ganancia > 0) yo.firstElementChild.classList.add("ganadora");
+      if (data.ganancia > apuesta) yo.firstElementChild.classList.add("ganadora");
       Mesa.resultado({ apuesta, ganancia: data.ganancia });
       Mesa.setSaldo(data.saldo_nuevo);
     });
