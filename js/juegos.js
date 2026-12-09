@@ -318,6 +318,23 @@ const Mesa = {
     n = Number(n) || 0;
     Mesa.pintarSaldo(n, animar); Mesa.saldo = n;
     if (Mesa.ctrl) Mesa.ctrl.refrescar();
+    Mesa.refrescarPozo();
+  },
+  // Pozo SUCE: el 1 % de cada apuesta; cualquier jugada puede llevárselo
+  pozoJuego: null,
+  async refrescarPozo() {
+    const el = $q("#pozo-suce-monto"); if (!el || Mesa.pozoJuego === "nande_raspa") return;
+    try { el.textContent = "🪙 " + fmtFichas(Number(await llamarRPC("pozo_estado", { p_juego: "suce" }))); } catch (e) { const w = $q("#pozo-suce"); if (w) w.style.display = "none"; }
+  },
+  montarPozo(juego) {
+    Mesa.pozoJuego = juego;
+    if (juego === "nande_raspa" || $q("#pozo-suce")) return;
+    const top = $q(".juego-top"); if (!top) return;
+    const d = document.createElement("div");
+    d.id = "pozo-suce"; d.style.cssText = "text-align:center;font-size:.82rem;color:var(--text-dim);margin:-4px 0 10px;";
+    d.innerHTML = '🏆 Pozo SUCE: <b id="pozo-suce-monto" style="color:#fde68a">···</b> <span style="opacity:.8">· cualquier jugada puede llevárselo</span>';
+    top.insertAdjacentElement("afterend", d);
+    Mesa.refrescarPozo();
   },
   // lo llama api.js cuando el servidor avisa de un saldo nuevo (ej: el admin cargó fichas)
   saldoExterno(n) { Mesa.saldo = Number(n) || 0; if (Mesa.ctrl) Mesa.ctrl.refrescar(); },
@@ -325,6 +342,7 @@ const Mesa = {
   async iniciar({ juego, rack = "#rack", inicial = 1000, onApuesta } = {}) {
     try { Mesa.saldo = Number(await obtenerMiSaldo()) || 0; } catch (e) { Mesa.saldo = 0; }
     Mesa.pintarSaldo(Mesa.saldo, false);
+    Mesa.montarPozo(juego);
     let lim = { min: 100, max: 100000, activo: true };
     try {
       const j = (await catalogoJuegos()).find((x) => x.id === juego);

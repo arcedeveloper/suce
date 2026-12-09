@@ -161,6 +161,20 @@
         </div>
         <div id="lim-msg" class="sub" style="min-height:1.1em; margin-top:6px; font-size:.8rem;"></div>
       </div>
+      <div class="panel" id="panel-pozos">
+        <div class="lim-cab">
+          <div>
+            <h3 style="margin:0 0 4px;">🏆 Pozos</h3>
+            <div class="sub" style="font-size:.8rem;">Pozo SUCE: <b id="pz-suce">···</b> · Ñande Raspá: <b id="pz-nande">···</b>. Crecen con el 1 % de cada apuesta. Podés sumarles fichas de la casa para que sean más grandes.</div>
+          </div>
+          <div class="lim-form">
+            <div><label for="pz-juego">Pozo</label><select id="pz-juego"><option value="suce">Pozo SUCE</option><option value="nande">Ñande Raspá</option></select></div>
+            <div><label for="pz-monto">Fichas a agregar</label><input type="text" id="pz-monto" data-miles inputmode="numeric" autocomplete="off"></div>
+            <button onclick="agregarPozo()">Agregar</button>
+          </div>
+        </div>
+        <div id="pz-msg" class="sub" style="min-height:1.1em; margin-top:6px; font-size:.8rem;"></div>
+      </div>
       <div class="kpis" id="kpis"></div>
 
       <div class="dos-col">
@@ -323,6 +337,18 @@ const clase = (n) => (n > 0 ? "pos" : n < 0 ? "neg" : "dim");
     let detId = null;
 
 
+    // ---- Pozos ----
+    async function cargarPozos() {
+      try { const p = await llamarRPC("admin_pozos_get"); $("pz-suce").textContent = "🪙 " + fmt(Number(p.suce || 0)); $("pz-nande").textContent = "🪙 " + fmt(Number(p.nande || 0)); }
+      catch (e) { $("pz-msg").textContent = "No se pudieron cargar los pozos (¿corriste 11 y 12 en Neon?)"; }
+    }
+    async function agregarPozo() {
+      const m = $("pz-msg"); m.textContent = "Guardando…";
+      try {
+        await llamarRPC("admin_pozo_agregar", { p_juego: $("pz-juego").value, p_monto: Number($("pz-monto").value.replace(/\D/g, "")) || 0 });
+        $("pz-monto").value = ""; m.textContent = "Listo ✔"; setTimeout(() => { if (m.textContent === "Listo ✔") m.textContent = ""; }, 2500); cargarPozos();
+      } catch (e) { m.textContent = e.message; }
+    }
     // ---- Tope de pago por jugada (lo aplica el servidor) ----
     async function cargarTope() {
       try { const t = await llamarRPC("admin_tope_jugada_get"); if (!topeEditando) $("lim-jugada").value = fmt(Number(t)); }
@@ -365,7 +391,7 @@ async function cargarTodo(manual) {
     const [m, u, a] = await Promise.all([adminMetricas(), adminListaUsuarios(), adminActividad(40)]);
     metricas = m; usuarios = u; actividad = a;
     renderKPIs(); renderGraficos(); renderUsuarios(); renderActividad();
-    cargarTope();
+    cargarTope(); cargarPozos();
     mostrarError("");
     $("actualizado").dataset.base = "Actualizado " + new Date().toLocaleTimeString("es-PY", { timeZone: TZ });
     pintarEnVivo();

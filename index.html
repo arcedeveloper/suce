@@ -67,6 +67,11 @@
       <a href="cuenta.html" class="lb-btn s" style="padding:11px 20px">Ver mi cuenta</a>
     </section>
 
+    <section class="lb-panel" id="panel-pozos" style="display:none;justify-content:center;text-align:center;gap:26px;flex-wrap:wrap">
+      <div><small style="color:var(--text-dim)">🏆 Pozo SUCE · cualquier juego puede llevárselo</small><div style="font-size:1.5rem;font-weight:800;color:#fde68a" id="pozo-suce-lobby">···</div></div>
+      <div><small style="color:var(--text-dim)">🕊️ Pozo de Ñande Raspá</small><div style="font-size:1.5rem;font-weight:800;color:#fde68a" id="pozo-nande-lobby">···</div></div>
+    </section>
+
     <section class="lb-sec lb-rev" id="recientes" style="display:none">
       <div class="lb-tit"><div><h2>Seguí jugando</h2><p>Los últimos juegos que abriste.</p></div></div>
       <div class="lb-grid" id="grid-recientes"></div>
@@ -211,8 +216,16 @@
 
     const signo = (n) => (n > 0 ? "+" : n < 0 ? "−" : "") + fmtFichas(Math.abs(n));
     const clase = (n) => (n > 0 ? "pos" : n < 0 ? "neg" : "");
+    async function cargarPozos() {
+      try {
+        const [a, b] = await Promise.all([llamarRPC("pozo_estado", { p_juego: "suce" }), llamarRPC("pozo_estado", { p_juego: "nande" })]);
+        $("pozo-suce-lobby").textContent = "🪙 " + fmtFichas(Number(a)); $("pozo-nande-lobby").textContent = "🪙 " + fmtFichas(Number(b));
+        $("panel-pozos").style.display = "flex";
+      } catch (e) {}
+    }
     async function cargarPanel() {
       if (!Auth.getToken()) return;
+      cargarPozos();
       try {
         const r = await llamarRPC("mi_resumen");
         $("panel-jugador").classList.add("on");

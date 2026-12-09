@@ -89,6 +89,18 @@ async function llamarRPC(nombreFuncion, parametros = {}) {
     const mensaje = data?.message || "Error en el servidor";
     throw new Error(mensaje);
   }
+  // Si la jugada se llevó el pozo SUCE, festejamos (sin importar el juego)
+  if (data && typeof data === "object" && Number(data.pozo_ganado) > 0 && typeof document !== "undefined") {
+    const monto = Number(data.pozo_ganado).toLocaleString("es-PY");
+    setTimeout(() => {
+      const d = document.createElement("div");
+      d.setAttribute("role", "status");
+      d.style.cssText = "position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:9999;max-width:92vw;text-align:center;padding:14px 20px;border-radius:14px;font-weight:800;color:#2b1d00;background:linear-gradient(135deg,#fde68a,#f59e0b);box-shadow:0 10px 40px rgba(245,158,11,.5);";
+      d.textContent = "🏆 ¡TE LLEVASTE EL POZO SUCE! +" + monto + " fichas";
+      document.body.appendChild(d);
+      setTimeout(() => d.remove(), 9000);
+    }, 600);
+  }
   return data;
 }
  
