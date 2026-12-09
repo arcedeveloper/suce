@@ -480,6 +480,7 @@ async function cargarTodo(manual) {
           <td>
             <button class="mini" onclick="abrirAccion('cargar','${u.id}')">＋ Fichas</button>
             <button class="mini sec" onclick="verDetalle('${u.id}')">Ver</button>
+            <button class="mini sec" title="Empieza su resultado de nuevo desde 0 (no borra el historial)" onclick="reiniciarCiclo('${u.id}')">Reiniciar</button>
             <button class="mini ${u.activo ? "peligro" : "ok"}" onclick="alternarBloqueo('${u.id}')">${u.activo ? "Bloquear" : "Desbloquear"}</button>
           </td>
         </tr>`).join("")
@@ -582,6 +583,12 @@ async function cargarTodo(manual) {
         $("nuevo-username").value = ""; $("nuevo-password").value = ""; $("nuevo-fichas").value = "";
         if (!Realtime.conectado) cargarTodo();   
       } catch (e) { aviso(msg, e.message, false); }
+    }
+
+    async function reiniciarCiclo(id) {
+      const u = usuarios.find((x) => x.id === id); if (!u) return;
+      if (!confirm(`¿Reiniciar el resultado de "${u.username}" desde 0?\nSus fichas no cambian y el historial queda guardado. Solo vuelve a empezar la cuenta de lo que ganó o perdió.`)) return;
+      try { await llamarRPC("admin_reiniciar_ciclo", { p_usuario_id: id }); await cargarTodo(); } catch (e) { alert(e.message); }
     }
 
     async function alternarBloqueo(id) {
