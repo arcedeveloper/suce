@@ -480,7 +480,7 @@ async function cargarTodo(manual) {
           <td>
             <button class="mini" onclick="abrirAccion('cargar','${u.id}')">＋ Fichas</button>
             <button class="mini sec" onclick="verDetalle('${u.id}')">Ver</button>
-            <button class="mini sec" title="Empieza su resultado de nuevo desde 0 (no borra el historial)" onclick="reiniciarCiclo('${u.id}')">Reiniciar</button>
+            <button class="mini sec" title="Deja sus fichas y su resultado en 0 (el historial queda guardado)" onclick="reiniciarCiclo('${u.id}')">Reiniciar</button>
             <button class="mini ${u.activo ? "peligro" : "ok"}" onclick="alternarBloqueo('${u.id}')">${u.activo ? "Bloquear" : "Desbloquear"}</button>
           </td>
         </tr>`).join("")
@@ -587,7 +587,7 @@ async function cargarTodo(manual) {
 
     async function reiniciarCiclo(id) {
       const u = usuarios.find((x) => x.id === id); if (!u) return;
-      if (!confirm(`¿Reiniciar el resultado de "${u.username}" desde 0?\nSus fichas no cambian y el historial queda guardado. Solo vuelve a empezar la cuenta de lo que ganó o perdió.`)) return;
+      if (!confirm(`¿Reiniciar a "${u.username}" desde cero?\nSe le dejan las fichas en 0 y su resultado vuelve a 0. El historial queda guardado.`)) return;
       try { await llamarRPC("admin_reiniciar_ciclo", { p_usuario_id: id }); await cargarTodo(); } catch (e) { alert(e.message); }
     }
 
