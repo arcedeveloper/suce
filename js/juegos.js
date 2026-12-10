@@ -249,8 +249,9 @@ function crearRack(host, { min, max, inicial, onChange }) {
     <div class="rack-aviso" id="rack-aviso" role="status"></div>`;
 
   const num = $q("#rack-num", host), pila = $q("#rack-pila", host), aviso = $q("#rack-aviso", host);
-  const clamp = (v) => Math.max(st.min, Math.min(st.max, Math.round(v)));
-  const redondeo = (v) => (v >= 1000 ? Math.round(v / 100) * 100 : Math.round(v / 10) * 10);
+  // Las apuestas van siempre en múltiplos de 100 (el servidor lo exige)
+  const clamp = (v) => Math.max(st.min, Math.floor(Math.min(st.max, v) / 100) * 100);
+  const redondeo = (v) => Math.round(v / 100) * 100;
 
   function pintarPila(animarUltima) {
     let v = st.valor; const out = [];
