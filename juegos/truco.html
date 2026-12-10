@@ -94,7 +94,7 @@
       parar(); practica = null; mesaActual = null; estadoAnt = null; history.replaceState(null, "", location.pathname);
       $("volver").textContent = "← Volver al lobby"; $("volver").setAttribute("href", "../index.html"); $("volver").onclick = null;
       const lista = h("div", {}, h("div", { class: "tr-sub" }, "Buscando mesas…"));
-      const ap = h("select", { class: "tr-input" }, [500, 1000, 2000, 5000, 10000, 20000].map((p) => h("option", { value: p }, "Apuesta " + monto(p))));
+      const ap = h("select", { class: "tr-input" }, [100, 200, 500, 1000, 2000, 5000, 10000, 20000].map((p) => h("option", { value: p }, "Apuesta " + monto(p))));
       ap.value = 1000;
       const msg = h("div", { class: "tr-aviso", role: "status" });
       const invit = h("div", {});
