@@ -149,10 +149,6 @@ async function jugarKeno(apuesta, numero) {
   return await llamarRPC("jugar_keno", { p_apuesta: apuesta, p_numero: numero });
 }
  
-async function jugarRasca(apuesta) {
-  return await llamarRPC("jugar_rasca", { p_apuesta: apuesta });
-}
- 
 async function jugarRueda(apuesta) {
   return await llamarRPC("jugar_rueda", { p_apuesta: apuesta });
 }

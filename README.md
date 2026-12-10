@@ -10,7 +10,6 @@ Actualmente disponibles:
 - 🎡 Ruleta
 - 🎲 Dados
 - 🎯 Keno
-- 🎟️ Rasca y Gana
 - 🎡 Rueda de la Suerte
 - 🃏 Alto o Bajo
 - 🪙 Cara o Cruz
@@ -22,7 +21,6 @@ Actualmente disponibles:
 - Blackjack
 - Video Póker
 - Baccarat
-- Bingo
 - Plinko
 - Minas
 
